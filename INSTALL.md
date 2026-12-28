@@ -1,30 +1,38 @@
-# RuffNeck Learn auth callback build fix v2
+# RuffNeck Learn — Admin Leads Dashboard Upgrade v1
 
-## Exact correction
+## What this replaces
 
-The Vercel build failed because TypeScript could not infer the type of the `cookies` parameter in the Supabase SSR `setAll` callback.
+Replace only:
 
-The corrected callback is:
+`src/app/admin/free-course-leads/page.tsx`
 
-```ts
-setAll(cookies: CookieToSet[]) {
-  cookiesToSet.push(...cookies);
-}
-```
+## Included improvements
 
-The file defines `CookieToSet` using Supabase's `CookieOptions` type. This patch preserves the existing callback behavior and only makes the callback parameter explicit.
+- Server-side search by name or email.
+- Filters for confirmed/unconfirmed email addresses.
+- Filters for explicit marketing consent.
+- 25 records per page with server-side pagination.
+- Accurate total, verified-email and verified-marketing-opt-in counts across the full table, not just the latest page.
+- Nigeria time display (`Africa/Lagos`).
+- Clear indication that CSV export downloads all records, independent of table filters.
+- Keeps the existing administrator role check and server-side service-role query pattern.
+- No database migration or package changes.
 
-## Install through GitHub
+## GitHub GUI installation
 
 1. Open `zaksz1991/ruffneck-lms` on GitHub.
-2. Open `src/app/auth/callback/route.ts` on the `main` branch.
-3. Choose **Edit this file**.
-4. Replace the entire file with the `route.ts` supplied in this ZIP.
-5. Commit with message: `Fix auth callback cookie typing`.
-6. Wait for Vercel to build that commit.
+2. Open `src/app/admin/free-course-leads/page.tsx`.
+3. Select **Edit this file**.
+4. Replace the entire file with the `page.tsx` in this package.
+5. Commit as `Upgrade free-course lead admin dashboard`.
+6. Check the Vercel deployment logs and require a successful production build.
 
-Do not replace `src/app/page.tsx` for this particular TypeScript error.
+## Important
 
-## Verification boundary
+The CSV export button intentionally continues to export all captured leads. The export endpoint independently checks that the signed-in user has `profiles.role = 'admin'`.
 
-This change addresses the exact implicit-`any` error reported at `setAll(cookies)`. The supplied file has not been run through the complete RuffNeck Learn production build or tested against the live Supabase project in this environment. Confirm that Vercel proceeds past type checking before retesting email confirmation.
+This package does not fix or certify the separate Supabase email-confirmation redirect flow. Do not describe that flow as fixed until it has been tested using a new registration and a successful confirmation link.
+
+## Validation boundary
+
+The replacement was checked for TypeScript/TSX syntax and static structure. It was not run through the project's full Next.js production build because the full repository and its environment variables were not available in this workspace. Verify the Vercel build after committing.
