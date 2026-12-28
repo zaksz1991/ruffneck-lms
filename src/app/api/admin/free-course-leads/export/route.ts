@@ -69,6 +69,7 @@ export async function GET() {
       .from("free_course_leads")
       .select("full_name, email, course_slug, course_title, email_verified, terms_accepted, marketing_consent, marketing_consent_at, created_at")
       .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .range(from, to);
 
     if (error) {

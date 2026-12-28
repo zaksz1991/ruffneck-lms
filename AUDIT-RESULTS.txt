@@ -1,33 +1,26 @@
-RUFFNECK LEARN — FREE-COURSE LEADS ADMIN UPGRADE v2
+RUFFNECK LEARN — ADMIN LEADS v2 REMAINING-FILES AUDIT
 Audit date: 2026-12-28
-Repository reviewed: https://github.com/zaksz1991/ruffneck-lms (main)
+Repository: https://github.com/zaksz1991/ruffneck-lms (main)
 
-FINDINGS FROM CURRENT PUBLIC SOURCE
-1. The page fetches at most 250 leads, but its first KPI uses an exact database count. The other KPIs are calculated only from those 250 visible rows. This makes the dashboard metrics inconsistent once the table grows beyond 250 rows.
-2. The page has no search, filters or pagination.
-3. The Intl.DateTimeFormat call uses en-NG but does not specify Africa/Lagos; Vercel's server timezone can therefore cause timestamps to display in UTC rather than WAT.
-4. CSV export has a hard `.limit(10000)`, silently omitting later leads.
-5. CSV formula protection only checks the first character for =, +, -, @, tab or carriage return. A formula preceded by whitespace/control characters is not neutralised.
-6. CSV export does not include `terms_accepted`, although this value is stored in the lead record and was queried by the user during verification.
-7. Both page and export perform an authenticated user check and require `profiles.role = 'admin'` before using the service-role client. This protection is preserved.
+CURRENT LIVE SOURCE FINDINGS
+- `src/app/admin/free-course-leads/FreeCourseLeads.module.css` EXISTS on main (405 lines). Do not add it again.
+- `src/app/admin/free-course-leads/page.tsx` is still the old 106-line implementation: capped at 250 rows, no search/filters/pagination, and two KPI metrics calculated only over those rows.
+- `src/app/api/admin/free-course-leads/export/route.ts` is still the old 61-line implementation with a 10,000-row cap and no `terms_accepted` field.
 
-CHANGES IN THIS PACKAGE
-- All-time exact-count KPIs for total, confirmed, pending and marketing opt-ins.
-- Server-side search by name/email and combinable status/consent filters.
-- 25-row pagination with filter persistence.
-- Explicit Africa/Lagos timezone display.
-- CSV export in 1,000-row batches, up to a documented 100,000-row ceiling.
-- Spreadsheet formula neutralisation after leading whitespace/control characters.
-- Adds terms_accepted to CSV.
-- Keeps administrator role checks before privileged queries.
+THIS REPAIR PACKAGE
+- Contains ONLY the page replacement and export-route replacement.
+- Does not include or ask the user to re-add the CSS file already present on main.
+- Adds accurate all-time exact-count KPIs, server-side search/filtering, 25-row pagination and explicit Africa/Lagos time display.
+- Exports in batches, up to a visible 100,000-row ceiling, includes terms_accepted, and neutralises spreadsheet formula injection.
+- Adds deterministic ID tie-break ordering for records sharing timestamps.
+- Retains administrator session and profile-role checks before privileged reads.
 
-STATIC CHECKS
-- TSX/TS syntax transpilation: PASS for the replacement page and export route using TypeScript 5 compiler transpilation diagnostics.
-- Full TypeScript project check: NOT RUN (the complete repository dependency graph and tsconfig context were not available in this workspace).
+STATIC REVIEW
+- Source reviewed for route paths, CSS module class names, query flow, access checks, export columns and CSV escaping.
+- Full repository TypeScript check: NOT RUN.
 - Next.js production build: NOT RUN.
-- Supabase query execution: NOT RUN.
-- Admin/non-admin browser test: NOT RUN.
+- Supabase execution: NOT RUN.
+- Browser/admin-role tests: NOT RUN.
 - Vercel deployment: NOT RUN.
 
-DEPLOYMENT STATUS
-This is an incremental replacement package. It is not deployed and is not a certification of production readiness.
+This package is only the two remaining code files. It is not a claim that v2 has already deployed or passed production tests.

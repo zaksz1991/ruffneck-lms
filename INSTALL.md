@@ -1,60 +1,50 @@
-# RuffNeck Learn — Admin Free-Course Leads Upgrade v2
+# RuffNeck Learn — Admin Leads v2: Remaining Files Only
 
-## Purpose
+## Repository audit
 
-Upgrade `/admin/free-course-leads` with server-side search, filtering, pagination, accurate all-time statistics and Nigeria-time display. Harden the CSV export route against spreadsheet formula injection and remove its old silent 10,000-row truncation.
-
-## Files in this package
-
-Replace:
-
-- `src/app/admin/free-course-leads/page.tsx`
-- `src/app/api/admin/free-course-leads/export/route.ts`
-
-Add:
+The live `main` branch already contains:
 
 - `src/app/admin/free-course-leads/FreeCourseLeads.module.css`
 
-No database migration or dependency installation is required.
+That CSS module is therefore deliberately NOT included in this repair package. The currently published dashboard page and CSV export route still contain the old implementation, so only those two files need replacement.
 
-## GitHub installation
+## Replace these two files
 
-1. Open `https://github.com/zaksz1991/ruffneck-lms`.
-2. Replace `src/app/admin/free-course-leads/page.tsx` with the file in this package.
-3. Add `FreeCourseLeads.module.css` in the same directory.
-4. Replace `src/app/api/admin/free-course-leads/export/route.ts` with the file in this package.
-5. Commit all three changes with: `Upgrade admin lead management and secure CSV export`.
-6. Wait for Vercel to finish the deployment and inspect the complete build log.
+1. `src/app/admin/free-course-leads/page.tsx`
+2. `src/app/api/admin/free-course-leads/export/route.ts`
 
-## What changes
+Keep the existing `FreeCourseLeads.module.css` file unchanged.
 
-- Four all-time counts use Supabase exact-count queries; they are no longer calculated from the visible page.
-- Search covers name and email, with the search string restricted before it is passed to PostgREST.
-- Email confirmation and marketing-consent filters are server-side.
-- Results are paginated at 25 records per page.
-- Registration timestamps explicitly use `Africa/Lagos` (WAT).
-- CSV export fetches records in 1,000-row batches, includes the `terms_accepted` field, and enforces a visible 100,000-row safety ceiling rather than silently exporting only the first 10,000.
-- CSV cells are protected against formulas even when formula characters are preceded by whitespace/control characters.
-- The administrator profile-role check remains in place before service-role data access.
+## Changes included
 
-## Required environment / schema
+- Four accurate all-time counts (total, confirmed, unconfirmed, marketing opt-ins).
+- Server-side search by name or email.
+- Combined email-verification and marketing-consent filters.
+- 25-record pagination with filters preserved between pages.
+- Explicit `Africa/Lagos` timestamp formatting.
+- CSV export in batches of 1,000 up to a visible 100,000-record ceiling.
+- `terms_accepted` and consent timestamps included in the CSV.
+- CSV formula-injection neutralisation.
+- Existing session and `profiles.role = 'admin'` checks retained before service-role data access.
+- Deterministic secondary ordering by record ID when timestamps match.
 
-The existing `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` settings must remain configured as they are today.
+## GitHub GUI installation
 
-The export route uses columns already present in the lead record shown during the implementation: `full_name`, `email`, `course_slug`, `course_title`, `email_verified`, `terms_accepted`, `marketing_consent`, `marketing_consent_at`, and `created_at`.
+In `zaksz1991/ruffneck-lms`, edit each path above and replace its complete contents with the matching file from this package. Do not add or replace the CSS file again. Commit both replacements together:
 
-## Verification after deployment
+`Complete admin lead dashboard v2 upgrade`
 
-Sign in with an account whose `profiles.role` is `admin` and check:
+## Post-deployment verification
 
-1. `/admin/free-course-leads` opens.
-2. Total, confirmed, pending and marketing opt-in values match independent SQL counts.
-3. Search finds the test registration by both name and email.
-4. Email and consent filters combine correctly with search.
-5. Previous/Next preserve the active filters.
-6. Displayed registration times use WAT.
-7. `Export all CSV` includes `terms_accepted` and every row up to the safety ceiling.
-8. A signed-out request receives HTTP 401 from the export route.
-9. A signed-in non-admin request receives HTTP 403.
+1. Vercel build reports Ready.
+2. Admin dashboard opens for an admin user.
+3. All-time counts match independent Supabase SQL counts.
+4. Search works with both a name and an email.
+5. Email and marketing-consent filters work together.
+6. Previous/Next pagination retains filters.
+7. Displayed dates use Nigeria time (WAT).
+8. CSV contains `terms_accepted` and every record up to the documented ceiling.
+9. Signed-out export receives HTTP 401.
+10. Signed-in non-admin export receives HTTP 403.
 
-This package was generated from a static review of the current public `main` source. It has not been run against the user's Vercel environment or Supabase database. A successful production build and browser test must be confirmed after GitHub installation.
+The replacement files have been statically reviewed. A full repository build, live database test, browser test and Vercel deployment have not been run from this workspace.

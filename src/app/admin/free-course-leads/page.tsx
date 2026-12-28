@@ -157,7 +157,8 @@ export default async function FreeCourseLeadsPage({
       "id, full_name, email, course_slug, course_title, email_verified, marketing_consent, created_at",
       { count: "exact" }
     )
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false });
 
   if (emailStatus === "verified") {
     leadsQuery = leadsQuery.eq("email_verified", true);
