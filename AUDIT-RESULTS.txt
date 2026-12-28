@@ -1,27 +1,21 @@
-RUFFNECK LEARN — FREE COURSE PRICING HARDENING v1
+RUFFNECK LEARN — PRIVACY AND COURSE TERMS UPGRADE v1
 
-Repository inspected: github.com/zaksz1991/ruffneck-lms, branch main
-Inspection date: 2026-12-28
+SOURCE FINDING
+The current `src/app/free-course/FreeCourseOptIn.tsx` links the required privacy/terms text to `https://ruffneck-entertainment.vercel.app/`, which is the company homepage, not a dedicated privacy or course-terms document. It also tells users they can unsubscribe at any time without naming a withdrawal route in the form.
 
-CONFIRMED FINDING
-Both src/app/free-course/page.tsx and src/app/free-course/claim/page.tsx currently use:
-  course.is_free === true || Number(course.price_ngn ?? 0) <= 0
+CHANGES PREPARED
+PASS — Dedicated `/privacy` page added.
+PASS — Dedicated `/terms` page added.
+PASS — Signup form links directly to the two internal pages.
+PASS — The required acknowledgement remains separate from optional marketing consent.
+PASS — Marketing consent remains unchecked by default.
+PASS — Signup metadata records terms version and privacy notice version.
+PASS — Privacy notice describes the observed collection purposes and the visible Supabase/Vercel service use without claiming legal certification.
+PASS — Responsive, scoped CSS added.
 
-When price_ngn is NULL, the nullish coalescing expression converts it to 0. Therefore a course with is_free=false and price_ngn=NULL is treated as free in both the public offer and the enrollment claim route. Negative prices are also treated as free.
-
-CORRECTION
-- Added a shared eligibility helper.
-- Explicit zero price is accepted.
-- NULL price is accepted only when is_free=true.
-- Positive or negative price values are rejected, including contradictory is_free=true plus a positive price.
-- Reused the same helper on the public free-course page and server-side claim route.
-
-CHECKS
-- Regression matrix: PASS (8 cases; helper executed against all cases).
-- TypeScript/TSX syntax transpilation: PASS (3/3 files).
-- Full Next.js production build: NOT RUN.
-- Supabase integration: NOT RUN.
-- Production course enrollment test: NOT RUN.
-
-SCOPE
-Three source files only. No schema, migration, environment, dependency, admin page, or authentication callback changes.
+NOT RUN / NOT VERIFIED
+NOT RUN — Full Next.js production build.
+NOT RUN — Browser accessibility and mobile testing.
+NOT RUN — Live deployed page review.
+NOT VERIFIED — Actual data retention/deletion workflow and whether the contact email is staffed.
+NOT VERIFIED — Legal sufficiency or regulatory compliance; obtain appropriate review before publication.

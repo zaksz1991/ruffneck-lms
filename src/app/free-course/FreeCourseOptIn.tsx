@@ -10,8 +10,7 @@ type Props = {
   courseTitle: string;
 };
 
-const TERMS_VERSION = "ruffneck-learn-free-course-2026-12-v1";
-
+const TERMS_VERSION = "ruffneck-learn-free-course-2026-12-v2";
 export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
@@ -23,7 +22,6 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-
   const claimPath = useMemo(
     () => `/free-course/claim?course=${encodeURIComponent(courseSlug)}`,
     [courseSlug]
@@ -36,7 +34,6 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
 
     const cleanName = fullName.trim().replace(/\s+/g, " ");
     const cleanEmail = email.trim().toLowerCase();
-
     if (cleanName.length < 2 || cleanName.length > 120) {
       setError("Enter your full name (2–120 characters). ");
       return;
@@ -46,17 +43,15 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
       return;
     }
     if (!termsAccepted) {
-      setError("Accept the course access terms and privacy notice to continue.");
+      setError("Accept the course terms and acknowledge the privacy notice to continue.");
       return;
     }
 
     setSubmitting(true);
-
     try {
       const supabase = createClient();
       const now = new Date().toISOString();
       const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(claimPath)}`;
-
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
@@ -70,6 +65,7 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
             terms_accepted: true,
             terms_accepted_at: now,
             terms_version: TERMS_VERSION,
+            privacy_notice_version: "ruffneck-learn-privacy-2026-12-v1",
             marketing_consent: marketingConsent,
             marketing_consent_at: marketingConsent ? now : null,
             marketing_consent_source: marketingConsent ? "free_course_opt_in" : null,
@@ -77,7 +73,6 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
           emailRedirectTo,
         },
       });
-
       if (signUpError) {
         setError(signUpError.message);
         return;
@@ -88,7 +83,6 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
         router.refresh();
         return;
       }
-
       setPassword("");
       setNotice(
         "Registration received. Check your email and confirm your address. Your free enrollment will activate when you open the confirmation link. If you already have a RuffNeck Learn account, use the sign-in link above the form."
@@ -121,7 +115,6 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
           disabled={submitting}
         />
       </div>
-
       <div className={styles.field}>
         <label htmlFor="free-course-email">Email address <span>*</span></label>
         <input
@@ -137,7 +130,6 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
           disabled={submitting}
         />
       </div>
-
       <div className={styles.field}>
         <div className={styles.passwordLabel}>
           <label htmlFor="free-course-password">Create a password <span>*</span></label>
@@ -165,7 +157,6 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
         />
         <small className={styles.hint}>This password secures your RuffNeck Learn account.</small>
       </div>
-
       <label className={styles.checkboxRow}>
         <input
           type="checkbox"
@@ -175,14 +166,10 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
           required
         />
         <span>
-          I agree that RuffNeck Learn may create my learner account and use my
-          name and email to provide course access, account support, learning
-          updates and certificate-related messages. I have read the
-          <a href="https://ruffneck-entertainment.vercel.app/" target="_blank" rel="noreferrer"> RuffNeck privacy and terms information</a>.
+          I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Course Terms</a> and acknowledge the <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Notice</a>. RuffNeck Learn will use my name and email to create my account and provide course access, account support, learning updates and certificate-related messages.
           <strong> Required.</strong>
         </span>
       </label>
-
       <label className={styles.checkboxRow}>
         <input
           type="checkbox"
@@ -192,11 +179,11 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
         />
         <span>
           Send me occasional RuffNeck learning resources, product news and
-          offers by email. I can unsubscribe at any time.
+          offers by email. I can withdraw this permission at any time using
+          the contact details in the Privacy Notice.
           <strong> Optional.</strong>
         </span>
       </label>
-
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
       {notice ? <p className={styles.notice} role="status">{notice}</p> : null}
 

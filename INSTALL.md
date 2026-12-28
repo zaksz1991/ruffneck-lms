@@ -1,57 +1,40 @@
-# RuffNeck Learn — Free Course Pricing Hardening v1
+# RuffNeck Learn — Privacy and Course Terms Upgrade v1
 
 ## Purpose
 
-This is a separate security correction, not another admin-dashboard installation package.
+The current free-course signup form links its required privacy/terms statement to the RuffNeck Entertainment homepage rather than to a readable privacy notice or course-terms page. This package adds dedicated RuffNeck Learn pages and updates the signup form to link to them.
 
-The live `main` source currently treats `price_ngn = NULL` as zero because it evaluates `Number(price_ngn ?? 0) <= 0`. That can classify a course with `is_free = false` and an unset price as free. The free-course landing page and claim page both use that pattern.
-
-This update centralizes the decision in `src/lib/courses/is-course-free.ts` and uses it in both places.
-
-## Files in this package
+## Files
 
 Add:
-- `src/lib/courses/is-course-free.ts`
+- `src/app/legal.module.css`
+- `src/app/privacy/page.tsx`
+- `src/app/terms/page.tsx`
 
 Replace:
-- `src/app/free-course/page.tsx`
-- `src/app/free-course/claim/page.tsx`
+- `src/app/free-course/FreeCourseOptIn.tsx`
 
-No database migration, environment variable, package dependency, or Supabase dashboard change is required.
-
-## Install through GitHub
+## GitHub installation
 
 1. Open `zaksz1991/ruffneck-lms` on GitHub.
-2. Add `src/lib/courses/is-course-free.ts` using the new-file action. Create the `courses` folder under `src/lib` if it does not already exist.
-3. Replace `src/app/free-course/page.tsx` with the package version.
-4. Replace `src/app/free-course/claim/page.tsx` with the package version.
-5. Commit all three files together using:
+2. Add the three new files at the exact paths above.
+3. Replace the existing `src/app/free-course/FreeCourseOptIn.tsx` with the supplied version.
+4. Commit the changes with: `Add RuffNeck Learn privacy notice and course terms`.
+5. Confirm Vercel completes the production deployment.
 
-   `Harden free-course eligibility against null prices`
+## Routes after deployment
 
-6. Confirm that Vercel builds the commit successfully.
+- `https://ruffneck-lms.vercel.app/privacy`
+- `https://ruffneck-lms.vercel.app/terms`
 
-## Eligibility rule
+## Important review before production
 
-A course is considered free only when:
-- `price_ngn` is explicitly `0`; or
-- `price_ngn` is `NULL` and `is_free` is explicitly `true`.
+This is a transparent operational draft based on the data and services visible in the current application code. It is not a legal opinion or a certification of compliance with the Nigeria Data Protection Act or any other law. Before treating it as the company's final policy, verify that the listed contact email is monitored, confirm the actual retention/deletion procedure, and have the business owner/legal reviewer approve the wording. Do not describe this package as legal compliance certification.
 
-A positive price is never eligible, even if the `is_free` flag is inconsistent. A `NULL` price with `is_free = false` or `NULL` is not eligible. Negative prices are not eligible.
+## Scope and exclusions
 
-## Regression matrix
-
-| `is_free` | `price_ngn` | Expected |
-|---|---:|---|
-| `true` | `0` | Free |
-| `true` | `NULL` | Free |
-| `false` | `0` | Free (explicit zero price) |
-| `false` | `NULL` | Not free |
-| `NULL` | `NULL` | Not free |
-| `false` | `15000` | Not free |
-| `true` | `15000` | Not free (conflicting positive price fails closed) |
-| `true` | `-1` | Not free |
-
-## Verification boundary
-
-The shared eligibility helper was checked against the regression matrix. TypeScript/TSX syntax transpilation was run for the three files. A full Next.js build, Supabase integration test, and live enrollment test have not been run in this environment.
+- No database migration is included.
+- No new package dependency is required.
+- No authentication redirect logic is changed.
+- The free-course claim/pricing eligibility logic is not changed by this package.
+- Existing optional marketing consent remains optional and unchecked by default.
