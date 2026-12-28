@@ -1,0 +1,472 @@
+diff --git a/src/app/student/assessment/results/page.tsx b/src/app/student/assessment/results/page.tsx
+index 0000000..0000001 100644
+--- a/src/app/student/assessment/results/page.tsx
++++ b/src/app/student/assessment/results/page.tsx
+@@ -1,5 +1,12 @@
+ import Link from "next/link";
+ import { redirect } from "next/navigation";
+ import { createClient } from "@/lib/supabase/server";
++import {
++  formatAssessmentDuration,
++  formatAssessmentPoints,
++  getAssessmentPercentage,
++  getAssessmentStatus,
++  summarizeAssessmentResults,
++} from "@/lib/assessment-results";
+ 
+ type AssessmentAttempt = {
+@@ -18,53 +26,5 @@ type Course = {
+   title: string;
+   slug: string;
+ };
+-function calculatePercentage(attempt: AssessmentAttempt): number {
+-  if (
+-    typeof attempt.earned_points === "number" &&
+-    Number.isFinite(attempt.earned_points) &&
+-    typeof attempt.total_points === "number" &&
+-    Number.isFinite(attempt.total_points) &&
+-    attempt.total_points > 0
+-  ) {
+-    return Math.max(
+-      0,
+-      Math.min(
+-        100,
+-        Math.round(
+-          (attempt.earned_points / attempt.total_points) * 100
+-        )
+-      )
+-    );
+-  }
+-  // Legacy records store score as a percentage.
+-  if (
+-    typeof attempt.score === "number" &&
+-    Number.isFinite(attempt.score) &&
+-    attempt.score >= 0 &&
+-    attempt.score <= 100
+-  ) {
+-    return Math.round(attempt.score);
+-  }
+-  // Compatibility fallback for a raw score count.
+-  if (
+-    typeof attempt.score === "number" &&
+-    typeof attempt.total_questions === "number" &&
+-    Number.isFinite(attempt.score) &&
+-    Number.isFinite(attempt.total_questions) &&
+-    attempt.total_questions > 0
+-  ) {
+-    return Math.max(
+-      0,
+-      Math.min(
+-        100,
+-        Math.round(
+-          (attempt.score / attempt.total_questions) * 100
+-        )
+-      )
+-    );
+-  }
+-
+-  return 0;
+-}
+ function formatDate(value: string | null) {
+   if (!value) return "Not available";
+@@ -80,36 +12,5 @@ function formatDate(value: string | null) {
+     timeStyle: "short",
+   }).format(date);
+ }
+-
+-function formatDuration(seconds: number | null) {
+-  if (
+-    typeof seconds !== "number" ||
+-    !Number.isFinite(seconds) ||
+-    seconds <= 0
+-  ) {
+-    return "Not recorded";
+-  }
+-  const minutes = Math.floor(seconds / 60);
+-  const remainingSeconds = seconds % 60;
+-
+-  if (minutes === 0) {
+-    return `${remainingSeconds}s`;
+-  }
+-
+-  return `${minutes}m ${remainingSeconds}s`;
+-}
+-function formatPoints(attempt: AssessmentAttempt) {
+-  if (
+-    typeof attempt.earned_points !== "number" ||
+-    !Number.isFinite(attempt.earned_points) ||
+-    typeof attempt.total_points !== "number" ||
+-    !Number.isFinite(attempt.total_points) ||
+-    attempt.total_points <= 0
+-  ) {
+-    return "Not recorded";
+-  }
+-
+-  return `${attempt.earned_points}/${attempt.total_points}`;
+-}
+ 
+ export default async function AssessmentResultsPage() {
+@@ -173,21 +72,11 @@ export default async function AssessmentResultsPage() {
+   const courseMap = new Map(
+     courses.map((course) => [course.id, course])
+   );
+ 
+-  const percentages = attempts.map(calculatePercentage);
+-
+-  const averageScore =
+-    percentages.length > 0
+-      ? Math.round(
+-          percentages.reduce((sum, value) => sum + value, 0) /
+-            percentages.length
+-        )
+-      : 0;
+-
+-  const bestScore =
+-    percentages.length > 0 ? Math.max(...percentages) : 0;
+-  const passedAttempts = percentages.filter(
+-    (score) => score >= 70
+-  ).length;
++  const summary = summarizeAssessmentResults(attempts);
++  const averageScore = summary.averageScore;
++  const bestScore = summary.bestScore;
++  const passedAttempts = summary.passedAttempts;
++  const passingRate = summary.passingRate;
+ 
+   return (
+@@ -252,7 +146,7 @@ export default async function AssessmentResultsPage() {
+             </div>
+ 
+             <div className="rn-social-stat-number">
+-              {averageScore}%
++              {averageScore === null ? "—" : `${averageScore}%`}
+             </div>
+             <div className="rn-social-stat-title">
+               Average score
+@@ -263,5 +157,5 @@ export default async function AssessmentResultsPage() {
+               <div
+                 className="rn-social-progress-fill"
+-                style={{ width: `${averageScore}%` }}
++                style={{ width: `${averageScore ?? 0}%` }}
+               />
+             </div>
+@@ -277,5 +171,5 @@ export default async function AssessmentResultsPage() {
+             </div>
+ 
+             <div className="rn-social-stat-number">
+-              {bestScore}%
++              {bestScore === null ? "—" : `${bestScore}%`}
+             </div>
+@@ -350,5 +244,6 @@ export default async function AssessmentResultsPage() {
+                 {attempts.map((attempt) => {
+                   const course = courseMap.get(attempt.course_id);
+-                  const percentage = calculatePercentage(attempt);
+-                  const passed = percentage >= 70;
++                  const percentage = getAssessmentPercentage(attempt);
++                  const status = getAssessmentStatus(percentage);
++                  const passed = status === "passed";
+                   return (
+@@ -378,21 +273,23 @@ export default async function AssessmentResultsPage() {
+                           <div
+                             className={`rn-social-score ${
+-                              passed
++                              status === "passed"
+                                 ? "rn-score-passed"
+                                 : "rn-score-failed"
+-                            }`}
++                            }`}
++                            style={status === "unavailable" ? { color: "#64748b" } : undefined}
+                           >
+-                            {percentage}%
++                            {percentage === null ? "—" : `${percentage}%`}
+                           </div>
+                           <span
+                             className={`rn-social-status ${
+-                              passed
++                              status === "passed"
+                                 ? "rn-status-passed"
+                                 : "rn-status-failed"
+-                            }`}
++                            }`}
++                            style={status === "unavailable" ? { color: "#64748b", backgroundColor: "#f1f5f9" } : undefined}
+                           >
+                             <span aria-hidden="true">
+-                              {passed ? "✓" : "!"}
++                              {status === "passed" ? "✓" : status === "not-passed" ? "!" : "?"}
+                             </span>
+-                            {passed ? "Passed" : "Not passed"}
++                            {status === "passed" ? "Passed" : status === "not-passed" ? "Not passed" : "Unavailable"}
+                           </span>
+@@ -428,5 +328,5 @@ export default async function AssessmentResultsPage() {
+                             </span>
+ 
+                             <strong>
+-                              {formatPoints(attempt)}
++                              {formatAssessmentPoints(attempt.earned_points, attempt.total_points)}
+                             </strong>
+@@ -442,6 +342,4 @@ export default async function AssessmentResultsPage() {
+                             </span>
+                             <strong>
+-                              {formatDuration(
+-                                attempt.time_spent_seconds
+-                              )}
++                              {formatAssessmentDuration(attempt.time_spent_seconds)}
+                             </strong>
+@@ -452,5 +350,7 @@ export default async function AssessmentResultsPage() {
+                       <div className="rn-social-attempt-footer">
+                         <span className="rn-social-footer-note">
+-                          {passed
++                          {status === "unavailable"
++                            ? "Score unavailable; excluded from performance statistics."
++                            : passed
+                             ? "You reached the passing threshold."
+                             : "Review your answers to improve."}
+@@ -488,4 +388,4 @@ export default async function AssessmentResultsPage() {
+               <div className="rn-social-overview-row">
+                 <span>Average score</span>
+-                <strong>{averageScore}%</strong>
++                <strong>{averageScore === null ? "—" : `${averageScore}%`}</strong>
+               </div>
+@@ -504,10 +404,5 @@ export default async function AssessmentResultsPage() {
+                 <span>Passing rate</span>
+                 <strong>
+-                  {attempts.length > 0
+-                    ? Math.round(
+-                        (passedAttempts / attempts.length) * 100
+-                      )
+-                    : 0}
+-                  %
++                  {passingRate === null ? "—" : `${passingRate}%`}
+                 </strong>
+               </div>
+@@ -514,11 +409,10 @@ export default async function AssessmentResultsPage() {
+                 <div
+                   className="rn-social-progress-fill"
+                   style={{
+-                    width: `${
+-                      attempts.length > 0
+-                        ? (passedAttempts / attempts.length) * 100
+-                        : 0
+-                    }%`,
++                    width: `${passingRate ?? 0}%`,
+                   }}
+                 />
+               </div>
++              <p className="rn-social-sidebar-footnote">
++                Based on {summary.scoredAttempts} scored attempts; {summary.unscoredAttempts} unavailable attempts are excluded.
++              </p>
+*** End Patch
+diff --git a/src/app/student/assessment/results/[attemptId]/page.tsx b/src/app/student/assessment/results/[attemptId]/page.tsx
+index 0000000..0000001 100644
+--- a/src/app/student/assessment/results/[attemptId]/page.tsx
++++ b/src/app/student/assessment/results/[attemptId]/page.tsx
+@@ -1,5 +1,11 @@
+ import Link from "next/link";
+ import { redirect, notFound } from "next/navigation";
+ import { createClient } from "@/lib/supabase/server";
++import {
++  formatAssessmentDuration,
++  formatAssessmentPoints,
++  getAssessmentPercentage,
++  getAssessmentStatus,
++} from "@/lib/assessment-results";
+ 
+ type AssessmentAttempt = {
+@@ -40,54 +46,6 @@ type Course = {
+   title: string;
+   slug: string;
+ };
+-function calculatePercentage(attempt: AssessmentAttempt): number {
+-  if (
+-    typeof attempt.earned_points === "number" &&
+-    Number.isFinite(attempt.earned_points) &&
+-    typeof attempt.total_points === "number" &&
+-    Number.isFinite(attempt.total_points) &&
+-    attempt.total_points > 0
+-  ) {
+-    return Math.max(
+-      0,
+-      Math.min(
+-        100,
+-        Math.round(
+-          (attempt.earned_points / attempt.total_points) * 100
+-        )
+-      )
+-    );
+-  }
+-  // Older assessment records store score as a percentage.
+-  if (
+-    typeof attempt.score === "number" &&
+-    Number.isFinite(attempt.score) &&
+-    attempt.score >= 0 &&
+-    attempt.score <= 100
+-  ) {
+-    return Math.round(attempt.score);
+-  }
+-  // Fallback for records in which score is a raw question count.
+-  if (
+-    typeof attempt.score === "number" &&
+-    Number.isFinite(attempt.score) &&
+-    typeof attempt.total_questions === "number" &&
+-    Number.isFinite(attempt.total_questions) &&
+-    attempt.total_questions > 0
+-  ) {
+-    return Math.max(
+-      0,
+-      Math.min(
+-        100,
+-        Math.round(
+-          (attempt.score / attempt.total_questions) * 100
+-        )
+-      )
+-    );
+-  }
+-
+-  return 0;
+-}
+ function formatDate(value: string | null): string {
+   if (!value) {
+     return "Not available";
+@@ -105,39 +17,5 @@ function formatDate(value: string | null): string {
+     timeStyle: "short",
+   }).format(date);
+ }
+-
+-function formatDuration(seconds: number | null): string {
+-  if (
+-    typeof seconds !== "number" ||
+-    !Number.isFinite(seconds) ||
+-    seconds <= 0
+-  ) {
+-    return "Not recorded";
+-  }
+-  const minutes = Math.floor(seconds / 60);
+-  const remainingSeconds = seconds % 60;
+-
+-  if (minutes === 0) {
+-    return `${remainingSeconds}s`;
+-  }
+-
+-  return `${minutes}m ${remainingSeconds}s`;
+-}
+-
+-function formatPoints(
+-  earnedPoints: number | null,
+-  totalPoints: number | null
+-): string {
+-  if (
+-    typeof earnedPoints !== "number" ||
+-    !Number.isFinite(earnedPoints) ||
+-    typeof totalPoints !== "number" ||
+-    !Number.isFinite(totalPoints) ||
+-    totalPoints <= 0
+-  ) {
+-    return "Not recorded";
+-  }
+-  return `${earnedPoints}/${totalPoints}`;
+-}
+ 
+ function getQuestionText(question: AssessmentQuestion): string {
+@@ -287,17 +199,9 @@ export default async function AssessmentResultDetailPage({
+   const answerMap = new Map(
+     answers.map((answer) => [answer.question_id, answer])
+   );
+ 
+-  const percentage = calculatePercentage(attempt);
+-  const passed = percentage >= 70;
+-
+-  const earnedPoints =
+-    typeof attempt.earned_points === "number"
+-      ? attempt.earned_points
+-      : null;
+-  const totalPoints =
+-    typeof attempt.total_points === "number"
+-      ? attempt.total_points
+-      : null;
++  const percentage = getAssessmentPercentage(attempt);
++  const status = getAssessmentStatus(percentage);
++  const passed = status === "passed";
+ 
+   const correctAnswers = answers.filter(
+@@ -337,9 +241,10 @@ export default async function AssessmentResultDetailPage({
+         </header>
+         {/* Main score panel */}
+         <section
+-          className={`rn-detail-score-banner ${
+-            passed
+-              ? "rn-detail-banner-passed"
+-              : "rn-detail-banner-failed"
+-          }`}
++          className={`rn-detail-score-banner ${
++            status === "passed"
++              ? "rn-detail-banner-passed"
++              : "rn-detail-banner-failed"
++          }`}
++          style={status === "unavailable" ? { backgroundColor: "#f1f5f9", borderColor: "#cbd5e1" } : undefined}
+         >
+@@ -351,10 +256,12 @@ export default async function AssessmentResultDetailPage({
+             </div>
+ 
+             <div className="rn-detail-score-number">
+-              {percentage}%
++              {percentage === null ? "—" : `${percentage}%`}
+             </div>
+             <div className="rn-detail-banner-description">
+-              {passed
+-                ? "You reached the passing threshold for this assessment."
+-                : "Your score is below the 70% passing threshold."}
++              {status === "passed"
++                ? "You reached the passing threshold for this assessment."
++                : status === "not-passed"
++                  ? "Your score is below the 70% passing threshold."
++                  : "A valid score is unavailable for this attempt. It is excluded from performance statistics."}
+             </div>
+@@ -360,10 +268,11 @@ export default async function AssessmentResultDetailPage({
+               className={`rn-detail-status-badge ${
+-                passed
++                status === "passed"
+                   ? "rn-detail-status-passed"
+                   : "rn-detail-status-failed"
+-              }`}
++              }`}
++              style={status === "unavailable" ? { color: "#64748b", backgroundColor: "#e2e8f0" } : undefined}
+             >
+               <span aria-hidden="true">
+-                {passed ? "✓" : "!"}
++                {status === "passed" ? "✓" : status === "not-passed" ? "!" : "?"}
+               </span>
+-              {passed ? "Assessment Passed" : "Not Passed"}
++              {status === "passed" ? "Assessment Passed" : status === "not-passed" ? "Not Passed" : "Score Unavailable"}
+@@ -441,2 +351,2 @@ export default async function AssessmentResultDetailPage({
+             <div className="rn-detail-stat-value rn-detail-time-value">
+-              {formatDuration(attempt.time_spent_seconds)}
++              {formatAssessmentDuration(attempt.time_spent_seconds)}
+@@ -651,3 +561,3 @@ export default async function AssessmentResultDetailPage({
+               <div className="rn-detail-summary-row">
+                 <span>Final score</span>
+-                <strong>{percentage}%</strong>
++                <strong>{percentage === null ? "—" : `${percentage}%`}</strong>
+@@ -656,3 +567,3 @@ export default async function AssessmentResultDetailPage({
+                 <span>Points</span>
+                 <strong>
+-                  {formatPoints(earnedPoints, totalPoints)}
++                  {formatAssessmentPoints(attempt.earned_points, attempt.total_points)}
+@@ -672,8 +583,11 @@ export default async function AssessmentResultDetailPage({
+                 <strong
+                   className={
+-                    passed
++                    status === "passed"
+                       ? "rn-detail-summary-passed"
+-                      : "rn-detail-summary-failed"
++                      : status === "not-passed"
++                        ? "rn-detail-summary-failed"
++                        : undefined
+                   }
++                  style={status === "unavailable" ? { color: "#64748b" } : undefined}
+                 >
+-                  {passed ? "Passed" : "Not passed"}
++                  {status === "passed" ? "Passed" : status === "not-passed" ? "Not passed" : "Unavailable"}
+@@ -713,2 +627,2 @@ export default async function AssessmentResultDetailPage({
+                 <strong>
+-                  {formatDuration(attempt.time_spent_seconds)}
++                  {formatAssessmentDuration(attempt.time_spent_seconds)}
+*** End Patch

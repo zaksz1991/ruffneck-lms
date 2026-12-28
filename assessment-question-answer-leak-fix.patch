@@ -1,0 +1,61 @@
+diff --git a/src/app/student/assessment/page.tsx b/src/app/student/assessment/page.tsx
+index 4f8200a..9c2d1b7 100644
+--- a/src/app/student/assessment/page.tsx
++++ b/src/app/student/assessment/page.tsx
+@@ -19,22 +19,18 @@ type AssessmentQuestionRow = {
+ type AssessmentQuestionRow = {
+   id: string;
+   course_id: string;
+   skill_id: string;
+   question: string | null;
+   question_text: string | null;
+   question_type: string | null;
+   options: unknown;
+-  correct_answer: string;
+-  explanation: string | null;
+   difficulty: string | null;
+   sort_order: number;
+ };
+ 
+ type AssessmentQuestion = {
+   id: string;
+   question: string;
+   options: string[];
+-  correctAnswer?: string;
+-  explanation?: string | null;
+   difficulty: string;
+ };
+@@ -1098,10 +1094,8 @@
+         "skill_id",
+         "question",
+         "question_text",
+         "question_type",
+         "options",
+-        "correct_answer",
+-        "explanation",
+         "difficulty",
+         "sort_order",
+       ].join(", ")
+@@ -1115,10 +1109,9 @@
+   const questions: AssessmentQuestion[] = rows.map((row) => ({
+     id: row.id,
+     question:
+       row.question_text ||
+       row.question ||
+       "Assessment question",
+     options: normalizeOptions(row.options),
+-    explanation: row.explanation,
+     difficulty: row.difficulty || "intermediate",
+   }));
+diff --git a/src/app/student/assessment/AssessmentClient.tsx b/src/app/student/assessment/AssessmentClient.tsx
+index 6ad41b3..7b3a92c 100644
+--- a/src/app/student/assessment/AssessmentClient.tsx
++++ b/src/app/student/assessment/AssessmentClient.tsx
+@@ -6,7 +6,6 @@ import "./assessment.css";
+ type Question = {
+   id: string;
+   question: string;
+   options: string[];
+-  explanation?: string | null;
+   difficulty: string;
+ };
