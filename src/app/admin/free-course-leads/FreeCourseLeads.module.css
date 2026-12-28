@@ -1,0 +1,419 @@
+.page {
+  max-width: 1240px;
+  padding-top: 34px;
+  padding-bottom: 64px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 26px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #008da9;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.15em;
+}
+
+.title {
+  margin: 0;
+  color: #0b1e3a;
+  font-size: clamp(28px, 4vw, 36px);
+  line-height: 1.15;
+}
+
+.subtitle {
+  max-width: 690px;
+  margin: 10px 0 0;
+  color: #53657a;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.headerActions,
+.filterActions,
+.pageButtons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.primaryButton,
+.secondaryButton,
+.pageButton {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0 15px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.primaryButton {
+  background: #0b1e3a;
+  color: #ffffff;
+}
+
+.primaryButton:hover {
+  background: #12345b;
+  box-shadow: 0 5px 14px rgba(11, 30, 58, 0.16);
+}
+
+.secondaryButton,
+.pageButton {
+  border-color: #d6e0ea;
+  background: #ffffff;
+  color: #0b1e3a;
+}
+
+.secondaryButton:hover,
+.pageButton:hover {
+  background: #f3f8fc;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.statCard,
+.filterCard,
+.tableCard {
+  border: 1px solid #e1e8ef;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 26px rgba(11, 30, 58, 0.045);
+}
+
+.statCard {
+  min-height: 126px;
+  padding: 19px 20px;
+}
+
+.statLabel,
+.statHint {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.statLabel {
+  font-weight: 750;
+}
+
+.statValue {
+  display: block;
+  margin-top: 8px;
+  color: #0b1e3a;
+  font-size: 30px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statHint {
+  margin-top: 7px;
+  font-size: 11px;
+}
+
+.filterCard {
+  margin-bottom: 20px;
+  padding: 18px;
+}
+
+.filterForm {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.5fr) minmax(160px, 1fr) minmax(180px, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  color: #34475c;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.input,
+.select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #cbd7e3;
+  border-radius: 9px;
+  background: #ffffff;
+  padding: 0 11px;
+  color: #0b1e3a;
+  font: inherit;
+  font-size: 13px;
+}
+
+.input:focus,
+.select:focus {
+  border-color: #00a4c4;
+  outline: 3px solid rgba(0, 180, 216, 0.16);
+}
+
+.filterActions {
+  min-height: 42px;
+}
+
+.filterActions .primaryButton {
+  min-height: 42px;
+}
+
+.clearLink {
+  padding: 8px 3px;
+  color: #007f9a;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.clearLink:hover,
+.emailLink:hover {
+  text-decoration: underline;
+}
+
+.tableCard {
+  overflow: hidden;
+}
+
+.tableHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px 16px;
+}
+
+.tableTitle {
+  margin: 0;
+  color: #0b1e3a;
+  font-size: 18px;
+}
+
+.tableDescription {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.rangeLabel {
+  color: #64748b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+
+.table th {
+  border-top: 1px solid #edf1f5;
+  border-bottom: 1px solid #e3eaf1;
+  background: #f7fafc;
+  padding: 12px 15px;
+  color: #5b6e82;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table td {
+  border-bottom: 1px solid #edf1f5;
+  padding: 14px 15px;
+  color: #35485d;
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover {
+  background: #fbfdff;
+}
+
+.nameCell {
+  color: #0b1e3a !important;
+  font-weight: 800;
+}
+
+.emailLink {
+  color: #007f9a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dateCell {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.badgeVerified,
+.badgeOptIn {
+  background: #eaf7ef;
+  color: #17633c;
+}
+
+.badgePending {
+  background: #fff5df;
+  color: #87540a;
+}
+
+.badgeNoOptIn {
+  background: #f0f3f6;
+  color: #53657a;
+}
+
+.emptyState {
+  padding: 46px 20px;
+  text-align: center;
+}
+
+.emptyState strong {
+  color: #0b1e3a;
+  font-size: 15px;
+}
+
+.emptyState p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid #edf1f5;
+  padding: 15px 20px;
+}
+
+.pageInfo {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pageButton {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+.pageButtonDisabled {
+  background: #f6f8fa;
+  color: #a2adba;
+  cursor: not-allowed;
+}
+
+.privacyNote {
+  margin: 13px 2px 0;
+  color: #6c7b8c;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filterForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .page {
+    padding-top: 24px;
+    padding-bottom: 42px;
+  }
+
+  .header {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .headerActions {
+    width: 100%;
+  }
+
+  .headerActions > * {
+    flex: 1 1 auto;
+  }
+
+  .statsGrid,
+  .filterForm {
+    grid-template-columns: 1fr;
+  }
+
+  .statCard {
+    min-height: 108px;
+  }
+
+  .filterCard {
+    padding: 14px;
+  }
+
+  .tableHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 17px 15px 14px;
+  }
+
+  .pagination {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 14px 15px;
+  }
+
+  .pageButtons {
+    width: 100%;
+  }
+
+  .pageButtons > * {
+    flex: 1;
+  }
+}

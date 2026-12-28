@@ -1,23 +1,33 @@
-RUFFNECK LEARN ADMIN LEADS DASHBOARD UPGRADE v1
+RUFFNECK LEARN — FREE-COURSE LEADS ADMIN UPGRADE v2
+Audit date: 2026-12-28
+Repository reviewed: https://github.com/zaksz1991/ruffneck-lms (main)
 
-Static checks performed:
-- TypeScript/TSX syntax transpilation: PASS (checked separately after package creation)
-- Existing source route: confirmed on public main branch before replacement
-- Existing role guard: retained (profiles.role must equal admin)
-- Search: server-side name/email search; PostgREST filter characters sanitized
-- Email status filter: confirmed/unconfirmed
-- Marketing consent filter: opted-in/not-opted-in
-- Pagination: server-side, 25 records per page
-- Metrics: exact counts across all records
-- CSV export: existing separately protected route remains unchanged
-- Schema changes: none
-- Dependencies: none
+FINDINGS FROM CURRENT PUBLIC SOURCE
+1. The page fetches at most 250 leads, but its first KPI uses an exact database count. The other KPIs are calculated only from those 250 visible rows. This makes the dashboard metrics inconsistent once the table grows beyond 250 rows.
+2. The page has no search, filters or pagination.
+3. The Intl.DateTimeFormat call uses en-NG but does not specify Africa/Lagos; Vercel's server timezone can therefore cause timestamps to display in UTC rather than WAT.
+4. CSV export has a hard `.limit(10000)`, silently omitting later leads.
+5. CSV formula protection only checks the first character for =, +, -, @, tab or carriage return. A formula preceded by whitespace/control characters is not neutralised.
+6. CSV export does not include `terms_accepted`, although this value is stored in the lead record and was queried by the user during verification.
+7. Both page and export perform an authenticated user check and require `profiles.role = 'admin'` before using the service-role client. This protection is preserved.
 
-Not tested:
-- Full Next.js production build
-- Live Supabase admin login
-- Runtime behavior against live lead data
-- Mobile browser rendering
-- CSV export runtime and access-control tests
+CHANGES IN THIS PACKAGE
+- All-time exact-count KPIs for total, confirmed, pending and marketing opt-ins.
+- Server-side search by name/email and combinable status/consent filters.
+- 25-row pagination with filter persistence.
+- Explicit Africa/Lagos timezone display.
+- CSV export in 1,000-row batches, up to a documented 100,000-row ceiling.
+- Spreadsheet formula neutralisation after leading whitespace/control characters.
+- Adds terms_accepted to CSV.
+- Keeps administrator role checks before privileged queries.
 
-This is an incremental dashboard enhancement, not a production certification.
+STATIC CHECKS
+- TSX/TS syntax transpilation: PASS for the replacement page and export route using TypeScript 5 compiler transpilation diagnostics.
+- Full TypeScript project check: NOT RUN (the complete repository dependency graph and tsconfig context were not available in this workspace).
+- Next.js production build: NOT RUN.
+- Supabase query execution: NOT RUN.
+- Admin/non-admin browser test: NOT RUN.
+- Vercel deployment: NOT RUN.
+
+DEPLOYMENT STATUS
+This is an incremental replacement package. It is not deployed and is not a certification of production readiness.
