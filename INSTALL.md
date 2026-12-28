@@ -1,50 +1,57 @@
-# RuffNeck Learn — Admin Leads v2: Remaining Files Only
+# RuffNeck Learn — Free Course Pricing Hardening v1
 
-## Repository audit
+## Purpose
 
-The live `main` branch already contains:
+This is a separate security correction, not another admin-dashboard installation package.
 
-- `src/app/admin/free-course-leads/FreeCourseLeads.module.css`
+The live `main` source currently treats `price_ngn = NULL` as zero because it evaluates `Number(price_ngn ?? 0) <= 0`. That can classify a course with `is_free = false` and an unset price as free. The free-course landing page and claim page both use that pattern.
 
-That CSS module is therefore deliberately NOT included in this repair package. The currently published dashboard page and CSV export route still contain the old implementation, so only those two files need replacement.
+This update centralizes the decision in `src/lib/courses/is-course-free.ts` and uses it in both places.
 
-## Replace these two files
+## Files in this package
 
-1. `src/app/admin/free-course-leads/page.tsx`
-2. `src/app/api/admin/free-course-leads/export/route.ts`
+Add:
+- `src/lib/courses/is-course-free.ts`
 
-Keep the existing `FreeCourseLeads.module.css` file unchanged.
+Replace:
+- `src/app/free-course/page.tsx`
+- `src/app/free-course/claim/page.tsx`
 
-## Changes included
+No database migration, environment variable, package dependency, or Supabase dashboard change is required.
 
-- Four accurate all-time counts (total, confirmed, unconfirmed, marketing opt-ins).
-- Server-side search by name or email.
-- Combined email-verification and marketing-consent filters.
-- 25-record pagination with filters preserved between pages.
-- Explicit `Africa/Lagos` timestamp formatting.
-- CSV export in batches of 1,000 up to a visible 100,000-record ceiling.
-- `terms_accepted` and consent timestamps included in the CSV.
-- CSV formula-injection neutralisation.
-- Existing session and `profiles.role = 'admin'` checks retained before service-role data access.
-- Deterministic secondary ordering by record ID when timestamps match.
+## Install through GitHub
 
-## GitHub GUI installation
+1. Open `zaksz1991/ruffneck-lms` on GitHub.
+2. Add `src/lib/courses/is-course-free.ts` using the new-file action. Create the `courses` folder under `src/lib` if it does not already exist.
+3. Replace `src/app/free-course/page.tsx` with the package version.
+4. Replace `src/app/free-course/claim/page.tsx` with the package version.
+5. Commit all three files together using:
 
-In `zaksz1991/ruffneck-lms`, edit each path above and replace its complete contents with the matching file from this package. Do not add or replace the CSS file again. Commit both replacements together:
+   `Harden free-course eligibility against null prices`
 
-`Complete admin lead dashboard v2 upgrade`
+6. Confirm that Vercel builds the commit successfully.
 
-## Post-deployment verification
+## Eligibility rule
 
-1. Vercel build reports Ready.
-2. Admin dashboard opens for an admin user.
-3. All-time counts match independent Supabase SQL counts.
-4. Search works with both a name and an email.
-5. Email and marketing-consent filters work together.
-6. Previous/Next pagination retains filters.
-7. Displayed dates use Nigeria time (WAT).
-8. CSV contains `terms_accepted` and every record up to the documented ceiling.
-9. Signed-out export receives HTTP 401.
-10. Signed-in non-admin export receives HTTP 403.
+A course is considered free only when:
+- `price_ngn` is explicitly `0`; or
+- `price_ngn` is `NULL` and `is_free` is explicitly `true`.
 
-The replacement files have been statically reviewed. A full repository build, live database test, browser test and Vercel deployment have not been run from this workspace.
+A positive price is never eligible, even if the `is_free` flag is inconsistent. A `NULL` price with `is_free = false` or `NULL` is not eligible. Negative prices are not eligible.
+
+## Regression matrix
+
+| `is_free` | `price_ngn` | Expected |
+|---|---:|---|
+| `true` | `0` | Free |
+| `true` | `NULL` | Free |
+| `false` | `0` | Free (explicit zero price) |
+| `false` | `NULL` | Not free |
+| `NULL` | `NULL` | Not free |
+| `false` | `15000` | Not free |
+| `true` | `15000` | Not free (conflicting positive price fails closed) |
+| `true` | `-1` | Not free |
+
+## Verification boundary
+
+The shared eligibility helper was checked against the regression matrix. TypeScript/TSX syntax transpilation was run for the three files. A full Next.js build, Supabase integration test, and live enrollment test have not been run in this environment.

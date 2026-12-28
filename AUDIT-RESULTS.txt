@@ -1,26 +1,27 @@
-RUFFNECK LEARN — ADMIN LEADS v2 REMAINING-FILES AUDIT
-Audit date: 2026-12-28
-Repository: https://github.com/zaksz1991/ruffneck-lms (main)
+RUFFNECK LEARN — FREE COURSE PRICING HARDENING v1
 
-CURRENT LIVE SOURCE FINDINGS
-- `src/app/admin/free-course-leads/FreeCourseLeads.module.css` EXISTS on main (405 lines). Do not add it again.
-- `src/app/admin/free-course-leads/page.tsx` is still the old 106-line implementation: capped at 250 rows, no search/filters/pagination, and two KPI metrics calculated only over those rows.
-- `src/app/api/admin/free-course-leads/export/route.ts` is still the old 61-line implementation with a 10,000-row cap and no `terms_accepted` field.
+Repository inspected: github.com/zaksz1991/ruffneck-lms, branch main
+Inspection date: 2026-12-28
 
-THIS REPAIR PACKAGE
-- Contains ONLY the page replacement and export-route replacement.
-- Does not include or ask the user to re-add the CSS file already present on main.
-- Adds accurate all-time exact-count KPIs, server-side search/filtering, 25-row pagination and explicit Africa/Lagos time display.
-- Exports in batches, up to a visible 100,000-row ceiling, includes terms_accepted, and neutralises spreadsheet formula injection.
-- Adds deterministic ID tie-break ordering for records sharing timestamps.
-- Retains administrator session and profile-role checks before privileged reads.
+CONFIRMED FINDING
+Both src/app/free-course/page.tsx and src/app/free-course/claim/page.tsx currently use:
+  course.is_free === true || Number(course.price_ngn ?? 0) <= 0
 
-STATIC REVIEW
-- Source reviewed for route paths, CSS module class names, query flow, access checks, export columns and CSV escaping.
-- Full repository TypeScript check: NOT RUN.
-- Next.js production build: NOT RUN.
-- Supabase execution: NOT RUN.
-- Browser/admin-role tests: NOT RUN.
-- Vercel deployment: NOT RUN.
+When price_ngn is NULL, the nullish coalescing expression converts it to 0. Therefore a course with is_free=false and price_ngn=NULL is treated as free in both the public offer and the enrollment claim route. Negative prices are also treated as free.
 
-This package is only the two remaining code files. It is not a claim that v2 has already deployed or passed production tests.
+CORRECTION
+- Added a shared eligibility helper.
+- Explicit zero price is accepted.
+- NULL price is accepted only when is_free=true.
+- Positive or negative price values are rejected, including contradictory is_free=true plus a positive price.
+- Reused the same helper on the public free-course page and server-side claim route.
+
+CHECKS
+- Regression matrix: PASS (8 cases; helper executed against all cases).
+- TypeScript/TSX syntax transpilation: PASS (3/3 files).
+- Full Next.js production build: NOT RUN.
+- Supabase integration: NOT RUN.
+- Production course enrollment test: NOT RUN.
+
+SCOPE
+Three source files only. No schema, migration, environment, dependency, admin page, or authentication callback changes.
