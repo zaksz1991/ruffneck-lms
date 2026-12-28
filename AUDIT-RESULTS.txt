@@ -1,0 +1,24 @@
+RUFFNECK LEARN — FREE COURSE LEAD MAGNET
+STATIC OVERLAY AUDIT
+
+PASS
+- All six TS/TSX files passed TypeScript transpile syntax checks.
+- Signup form captures full name, email and password; legal acknowledgement is required.
+- Marketing consent is separate, optional and unchecked by default.
+- Supabase Auth confirmation returns to the free-course claim route.
+- Claim route verifies the account and rechecks that the selected course is published and free before enrolling.
+- Lead capture table has RLS enabled and direct anon/authenticated privileges revoked.
+- Lead insertion is performed by a database trigger from Auth signup metadata.
+- Admin lead page and CSV export both require profiles.role = admin.
+- CSV export includes formula-injection protection and no-store response headers.
+- Banner and landing page use scoped CSS modules, responsive layouts and tested key text contrast ratios.
+
+NOT RUN / NOT VERIFIED
+- Full RuffNeck Learn TypeScript project check or Next.js production build.
+- Supabase migration execution against the live project.
+- Actual Supabase email confirmation delivery and callback flow.
+- Existing live course slug, price and certificate eligibility in production data.
+- Homepage banner insertion into the existing src/app/page.tsx.
+- Authenticated browser test, mobile browser test, admin export test or live deployment.
+
+This is an incremental source overlay, not a complete repository replacement or a certified production release.
