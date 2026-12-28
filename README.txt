@@ -1,28 +1,13 @@
-RUFFNECK LEARN — VISUAL ACCESSIBILITY CSS ACTIVATION
+RUFFNECK LEARN — LESSON PLAYER & LEARNING EXPERIENCE UPGRADE v1
 
-AUDIT FINDING
-The repository contains src/app/visual-accessibility.css, but the current
-src/app/layout.tsx does not import it. The stylesheet therefore is not part of
-the global CSS cascade and its font, link-colour, focus, metadata-contrast,
-placeholder, and forced-colour rules are not active through the root layout.
+This package contains actual application source code:
+- A video URL parser and provider allowlist.
+- A client-side embedded video player.
+- A responsive player stylesheet.
+- A lesson-route layout wrapper.
+- A scoped lesson-experience CSS module.
+- Regression tests and a small integration diff for the existing lesson page.
 
-IMPLEMENTATION
-This package contains the complete replacement file:
-  src/app/layout.tsx
+Start with INSTALL.md. Do not replace the large lesson page. Apply only the two documented edits to connect LessonVideoPlayer.
 
-The replacement adds:
-  import "./visual-accessibility.css";
-
-It is placed after the other global CSS imports so its accessibility overrides
-are loaded last. The existing layout structure, Header, footer, metadata,
-viewport, and environment-variable behavior are preserved.
-
-INSTALL
-Replace only src/app/layout.tsx with the supplied file and commit it.
-Do not replace or recreate visual-accessibility.css; that file already exists
-in the current GitHub main branch.
-
-VALIDATION LIMITS
-This package corrects the confirmed missing-import defect. A full Next.js
-production build, browser visual regression test, mobile test, and automated
-WCAG contrast scan have not been run. Do not treat this as WCAG certification.
+The package is not deployed. Full Next.js build and real-browser testing remain outstanding.

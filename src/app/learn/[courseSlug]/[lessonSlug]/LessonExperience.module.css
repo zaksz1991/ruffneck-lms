@@ -1,0 +1,436 @@
+.lessonExperience {
+  min-width: 0;
+  color: #0f172a;
+}
+
+.lessonExperience :global(.rn-learning-shell) {
+  min-width: 0;
+  padding: clamp(20px, 3.5vw, 40px) 0 56px;
+  background: #f4f7fb;
+}
+
+.lessonExperience :global(.rn-learning-shell > .container) {
+  width: min(1240px, calc(100% - 40px));
+  max-width: 1240px;
+  min-width: 0;
+}
+
+.lessonExperience :global(.rn-learning-layout) {
+  display: grid;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(18px, 2.5vw, 28px);
+  min-width: 0;
+}
+
+.lessonExperience :global(.rn-learning-sidebar) {
+  position: sticky;
+  top: 92px;
+  display: flex;
+  max-height: calc(100dvh - 112px);
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #dce4ed;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(11, 30, 58, 0.05);
+}
+
+.lessonExperience :global(.rn-learning-sidebar-header) {
+  flex: 0 0 auto;
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid #e6edf4;
+}
+
+.lessonExperience :global(.rn-learning-sidebar-list) {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 8px;
+}
+
+.lessonExperience :global(.rn-learning-sidebar-item) {
+  min-height: 58px;
+  border-radius: 10px;
+}
+
+.lessonExperience :global(.rn-learning-sidebar-copy strong) {
+  color: #17263b;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.lessonExperience :global(.rn-learning-sidebar-copy small) {
+  color: #596579;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.lessonExperience :global(.rn-learning-content) {
+  min-width: 0;
+  width: 100%;
+}
+
+.lessonExperience :global(.rn-learning-content-header) {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid #dce4ed;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(11, 30, 58, 0.045);
+}
+
+.lessonExperience :global(.rn-learning-content-header h1) {
+  margin: 12px 0 10px;
+  color: #0b1e3a;
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.lessonExperience :global(.rn-learning-intro) {
+  max-width: 72ch;
+  color: #475467;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.lessonExperience :global(.rn-learning-overview-panel),
+.lessonExperience :global(.rn-learning-practice-panel),
+.lessonExperience :global(.rn-learning-resources),
+.lessonExperience :global(.rn-learning-completion),
+.lessonExperience :global(.rn-learning-preview-cta) {
+  min-width: 0;
+  margin-top: 18px;
+  padding: clamp(18px, 2.5vw, 26px);
+  border: 1px solid #dce4ed;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(11, 30, 58, 0.04);
+}
+
+.lessonExperience :global(.rn-learning-overview-grid) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.lessonExperience :global(.rn-learning-overview-grid > div) {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e4eaf1;
+  border-radius: 12px;
+  background: #f7fafc;
+}
+
+.lessonExperience :global(.rn-learning-overview-grid strong) {
+  display: block;
+  color: #0b1e3a;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.lessonExperience :global(.rn-learning-overview-grid span) {
+  display: block;
+  margin-top: 5px;
+  color: #596579;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.lessonExperience :global(.rn-learning-video) {
+  margin-top: 18px;
+}
+
+.lessonExperience :global(.rn-learning-article) {
+  width: 100%;
+  max-width: 82ch;
+  min-width: 0;
+  margin: 0 auto;
+  color: #263449;
+  font-size: 1.03rem;
+  line-height: 1.82;
+  overflow-wrap: break-word;
+}
+
+.lessonExperience :global(.rn-learning-material) {
+  min-width: 0;
+  margin-top: 22px;
+  padding: clamp(18px, 3vw, 34px);
+  border: 1px solid #dce4ed;
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.lessonExperience :global(.rn-learning-section-heading) {
+  margin-bottom: 20px;
+}
+
+.lessonExperience :global(.rn-learning-article > :first-child) {
+  margin-top: 0;
+}
+
+.lessonExperience :global(.rn-learning-article h2) {
+  margin: 1.8em 0 0.65em;
+  color: #0b1e3a;
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  line-height: 1.3;
+}
+
+.lessonExperience :global(.rn-learning-article h3) {
+  margin: 1.5em 0 0.55em;
+  color: #142b49;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+.lessonExperience :global(.rn-learning-article p),
+.lessonExperience :global(.rn-learning-article li) {
+  color: #344054;
+  font-size: 1rem;
+  line-height: 1.82;
+}
+
+.lessonExperience :global(.rn-learning-article ul),
+.lessonExperience :global(.rn-learning-article ol) {
+  padding-left: 1.5rem;
+}
+
+.lessonExperience :global(.rn-learning-article li + li) {
+  margin-top: 0.45rem;
+}
+
+.lessonExperience :global(.rn-learning-article a) {
+  color: #006b80;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.lessonExperience :global(.rn-learning-article blockquote) {
+  margin: 1.5rem 0;
+  padding: 14px 18px;
+  border-left: 4px solid #0891b2;
+  border-radius: 0 10px 10px 0;
+  background: #f0f9fb;
+  color: #263449;
+}
+
+.lessonExperience :global(.rn-learning-article figure) {
+  margin: 1.6rem 0;
+}
+
+.lessonExperience :global(.rn-learning-article img) {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem auto;
+  border-radius: 12px;
+}
+
+.lessonExperience :global(.rn-learning-article figcaption) {
+  margin-top: 8px;
+  color: #596579;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.lessonExperience :global(.rn-learning-article pre) {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 18px;
+  border: 1px solid #233b59;
+  border-radius: 12px;
+  background: #07162d;
+  color: #e5edf7;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  tab-size: 2;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lessonExperience :global(.rn-learning-article pre code) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: pre;
+}
+
+.lessonExperience :global(.rn-learning-article :not(pre) > code) {
+  padding: 0.12em 0.38em;
+  border: 1px solid #e0e7ef;
+  border-radius: 5px;
+  background: #f1f5f9;
+  color: #17365c;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.lessonExperience :global(.rn-learning-table-wrap) {
+  max-width: 100%;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  border: 1px solid #dce4ed;
+  border-radius: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lessonExperience :global(.rn-learning-article table) {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-size: 0.92rem;
+}
+
+.lessonExperience :global(.rn-learning-article th),
+.lessonExperience :global(.rn-learning-article td) {
+  padding: 11px 13px;
+  border-bottom: 1px solid #e4eaf1;
+  text-align: left;
+  vertical-align: top;
+}
+
+.lessonExperience :global(.rn-learning-article th) {
+  background: #f1f5f9;
+  color: #0b1e3a;
+  font-weight: 750;
+}
+
+.lessonExperience :global(.rn-resource-list) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lessonExperience :global(.rn-resource-item) {
+  display: flex;
+  min-width: 0;
+  min-height: 66px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid #dce4ed;
+  border-radius: 12px;
+  background: #ffffff;
+  text-decoration: none;
+}
+
+.lessonExperience :global(.rn-resource-item:hover) {
+  border-color: #89b9c5;
+  background: #f7fbfc;
+  text-decoration: none;
+}
+
+.lessonExperience :global(.rn-resource-copy) {
+  min-width: 0;
+}
+
+.lessonExperience :global(.rn-resource-copy strong) {
+  color: #17263b;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.lessonExperience :global(.rn-resource-copy small) {
+  display: block;
+  margin-top: 4px;
+  color: #596579;
+  font-size: 0.8rem;
+}
+
+.lessonExperience :global(.rn-learning-nav-card),
+.lessonExperience :global(.rn-button),
+.lessonExperience :global(.rn-learning-course-link) {
+  min-height: 44px;
+}
+
+.lessonExperience :global(a:focus-visible),
+.lessonExperience :global(button:focus-visible),
+.lessonExperience :global(input:focus-visible),
+.lessonExperience :global(textarea:focus-visible),
+.lessonExperience :global(select:focus-visible),
+.lessonExperience :global([tabindex="0"]:focus-visible) {
+  outline: 3px solid #005f73;
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .lessonExperience :global(.rn-learning-shell > .container) {
+    width: min(100% - 28px, 760px);
+  }
+
+  .lessonExperience :global(.rn-learning-layout) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lessonExperience :global(.rn-learning-sidebar) {
+    position: static;
+    top: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .lessonExperience :global(.rn-learning-sidebar-list) {
+    max-height: none;
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .lessonExperience :global(.rn-learning-shell > .container) {
+    width: calc(100% - 24px);
+  }
+
+  .lessonExperience :global(.rn-learning-overview-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lessonExperience :global(.rn-resource-list) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lessonExperience :global(.rn-learning-topbar) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lessonExperience :global(.rn-learning-progress-summary) {
+    width: 100%;
+  }
+
+  .lessonExperience :global(.rn-learning-navigation) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 360px) {
+  .lessonExperience :global(.rn-learning-shell > .container) {
+    width: calc(100% - 20px);
+  }
+
+  .lessonExperience :global(.rn-learning-content-header),
+  .lessonExperience :global(.rn-learning-material) {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lessonExperience :global(*) {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

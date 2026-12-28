@@ -1,40 +1,43 @@
-RUFFNECK LEARN — COURSE CATALOGUE & DETAIL VISUAL UPGRADE v1
+RUFFNECK LEARN — LESSON PLAYER & LEARNING EXPERIENCE UPGRADE v1
+Audit date: 2026-12-28
+Repository reviewed: zaksz1991/ruffneck-lms, main
+Inspected source: lesson route page.tsx (1,211 lines), globals.css and package.json.
 
-SOURCE AUDIT
-- Inspected current main branch: src/app/courses/page.tsx (212 lines)
-- Inspected current main branch: src/app/courses/[slug]/page.tsx (993 lines)
-- Inspected current main branch: src/app/globals.css (28,987 lines)
-- Inspected deployed /courses page content.
+CONFIRMED BASELINE FINDINGS
+1. Lesson video URL was rendered as an external "Watch video" link. No embedded player in the lesson route.
+2. Lesson sidebar used a fixed viewport-based max-height and an internal scrolling list. At narrow widths, the layout changed position but did not explicitly remove the nested scrolling constraints.
+3. Lesson reading, code, resource and responsive presentation depended on the large global stylesheet, making route-specific improvements difficult to isolate.
+4. Lesson HTML is rendered using dangerouslySetInnerHTML. Duplicate-heading removal and table wrapping are not HTML sanitisation.
 
-CONFIRMED FINDINGS
-1. Course catalogue metadata headings use #8491a2 at 10px; this is too small and has insufficient WCAG AA normal-text contrast on white.
-2. Catalogue metadata is specified in more than one appended stylesheet section, creating cascade complexity.
-3. Individual course-detail styles reference --rn-course-muted, --rn-course-border, --rn-course-navy, --rn-course-cyan and --rn-course-gold. The latest .rn-course-experience block defines similarly named --rn-muted, --rn-border, --rn-navy, --rn-cyan and --rn-gold instead. The package defines the exact referenced --rn-course-* tokens on the route root.
-4. Lesson metadata is styled at 0.75rem (12px), and some course detail supporting text is styled at 0.8rem (12.8px).
-5. Existing catalogue responsive layout uses 3 columns, 2 columns below 1000px and 1 column below 640px. The upgrade preserves this behaviour.
-6. Existing course detail mobile layout already uses 2-column statistics and collapses content grids; the upgrade preserves those behaviours.
+ACTUAL SOURCE IMPLEMENTATION INCLUDED
+- src/lib/lesson-video.ts: typed URL parser, provider allowlists, HTTPS handling and URL validation.
+- src/components/learning/LessonVideoPlayer.tsx: client-side responsive player for YouTube, Vimeo and direct video files, with safe external fallback.
+- src/components/learning/LessonVideoPlayer.module.css: accessible player presentation and responsive sizing.
+- src/app/learn/[courseSlug]/[lessonSlug]/layout.tsx: route-level visual layout wrapper.
+- src/app/learn/[courseSlug]/[lessonSlug]/LessonExperience.module.css: scoped lesson typography, sidebar, mobile scrolling, article, table, image, code, resource, focus and navigation styles.
+- INTEGRATION-PATCH.patch: narrowly scoped import and replacement of the existing external video-link block in the 1,211-line lesson page.
+- tests/lesson-video.test.cjs: regression cases for URL parsing and rejection.
 
-PACKAGE CONTENTS
-- src/app/courses/layout.tsx — actual nested layout that loads the new stylesheet for /courses and /courses/[slug].
-- src/app/courses/courses-visual.css — route-scoped stylesheet with colour, type, focus, card and responsive corrections.
-- INSTALL.md — GUI installation directions.
-- AUDIT-RESULTS.txt — this report.
+VALIDATION PERFORMED
+- Strict TypeScript compilation of lesson-video.ts: PASS.
+- Lesson video URL regression tests: PASS (19 cases).
+- LessonVideoPlayer.tsx syntax transpilation: PASS.
+- Lesson route layout TSX syntax transpilation: PASS.
+- LessonVideoPlayer.module.css parsed by tinycss2: PASS (zero parse errors).
+- LessonExperience.module.css parsed by tinycss2: PASS (zero parse errors).
+- Integration patch format check against current source structure: PASS.
+- Package includes real TypeScript/TSX/CSS source files, not only documentation.
 
-VALIDATION
-- JSX/TypeScript source: inspected for syntactic simplicity; no existing page source replaced.
-- CSS parser (tinycss2): PASS.
-- Colour contrast: calculated programmatically for the revised key text colours.
-- Next.js production build: NOT RUN.
-- Browser screenshots at 320/375/768/1024px: NOT RUN.
-- Live Vercel deployment: NOT DEPLOYED.
-- WCAG conformance certification: NOT CLAIMED.
+NOT PERFORMED / REMAINING
+- Full Next.js production build: NOT RUN.
+- Real playback with the site's actual stored video URLs: NOT RUN.
+- Browser/mobile visual regression: NOT RUN.
+- Supabase production interaction tests: NOT RUN.
+- Vercel deployment: NOT performed.
+- Sanitisation of stored lesson HTML: NOT included. The content authoring/save pipeline must be checked and sanitised with a maintained allowlist HTML sanitizer before treating stored HTML as safe.
+- Caption tracks: the current lesson schema inspected here provides video_url but no caption-track field. The player displays captions when supplied by the external provider; uploading first-party VTT captions needs a schema/admin authoring enhancement.
 
-This upgrade is scoped to course catalogue/detail routes only. It does not activate the separate global visual-accessibility.css file and does not depend on the earlier root-layout packages.
+INTEGRATION REQUIREMENT
+Add the five source files in this package and apply the two small edits to the existing lesson page described in INSTALL.md / INTEGRATION-PATCH.patch. The package does not contain a full replacement of the 1,211-line page because replacing that file wholesale would risk overwriting its existing access, progress and navigation logic.
 
-CONTRAST CHECKS (computed WCAG relative luminance):
-- #475569 on #FFFFFF: 7.58:1
-- #475569 on #F5F8FC: 7.11:1
-- #005F73 on #FFFFFF: 7.28:1
-- #005F73 on #E8F5F8: 6.53:1
-- #164766 on #EEF6FB: 9.03:1
-- #155C35 on #EAF7EF: 7.29:1
+No database tables or existing learner records are changed by this package.

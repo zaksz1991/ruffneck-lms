@@ -1,38 +1,68 @@
-# RuffNeck Learn — Course Catalogue & Course Detail Visual Upgrade v1
+# RuffNeck Learn — Lesson Player & Learning Experience Upgrade v1
 
-## Scope
+This is an implementation package containing actual application source files, a tested video URL parser, a scoped lesson-experience stylesheet and a narrowly scoped integration patch for the existing lesson page.
 
-This package updates the public `/courses` catalogue and `/courses/[slug]` detail pages. It does not modify enrollment, payment, Supabase queries, course records, metadata generation, or student progress logic.
+## Files to add
 
-## Add exactly two files
+1. `src/lib/lesson-video.ts`
+2. `src/components/learning/LessonVideoPlayer.tsx`
+3. `src/components/learning/LessonVideoPlayer.module.css`
+4. `src/app/learn/[courseSlug]/[lessonSlug]/layout.tsx`
+5. `src/app/learn/[courseSlug]/[lessonSlug]/LessonExperience.module.css`
 
-1. `src/app/courses/layout.tsx`
-2. `src/app/courses/courses-visual.css`
+## One integration change in the existing page
 
-The nested App Router layout imports the stylesheet for both the catalogue and every course-detail route. It returns the existing page children unchanged. No edits to the 212-line catalogue page or 993-line course detail page are required.
+File: `src/app/learn/[courseSlug]/[lessonSlug]/page.tsx`
 
-## GitHub browser steps
+The existing page is 1,211 lines. Do not replace the full file. Make these two exact changes in GitHub's editor:
 
-1. Open `zaksz1991/ruffneck-lms` on GitHub.
-2. Create the folder `src/app/courses` if it does not exist (it should already exist).
-3. Add `layout.tsx` at that path using the file in this package.
-4. Add `courses-visual.css` beside it using the file in this package.
-5. Commit both files with: `Improve course catalogue and course detail visual consistency`.
-6. Confirm the Vercel deployment completes before checking the live pages.
+### A. Add one import
 
-## Why this approach
+Add this line with the other imports at the top:
 
-The repository has a very large global stylesheet with multiple later course-page overrides. Editing that entire file or replacing either page component would create unnecessary risk. A nested route layout activates a dedicated stylesheet only for the public course routes, keeping existing server-rendered content and actions intact.
+```tsx
+import { LessonVideoPlayer } from "@/components/learning/LessonVideoPlayer";
+```
 
-## Expected visual corrections
+### B. Replace the existing video link block
 
-- Fixes the course catalogue's 10px `#8491a2` metadata labels with a darker, readable label colour and 12px sizing.
-- Improves catalogue descriptions, category badges, price badges, card boundaries, focus styling and 44px primary course links.
-- Defines the course-detail custom properties actually referenced by existing rules: `--rn-course-navy`, `--rn-course-cyan`, `--rn-course-gold`, `--rn-course-muted`, and `--rn-course-border`.
-- Increases small lesson metadata and curriculum supporting text to readable sizes.
-- Improves lesson links, curriculum focus, payment messaging, detail breadcrumbs, mobile spacing and forced-colour outlines.
-- Preserves existing 2-column tablet and 1-column mobile catalogue behaviour.
+Find the `{lesson.video_url && (` section containing the `Watch video ↗` anchor (currently around lines 978–999). Replace that entire conditional section with:
 
-## Verification boundary
+```tsx
+{lesson.video_url && (
+  <LessonVideoPlayer
+    source={lesson.video_url}
+    title={lesson.title}
+  />
+)}
+```
 
-The files in this package are actual source code, not patch instructions. CSS syntax and contrast calculations are checked in the accompanying audit report. A full Next.js production build and live browser/device regression test have not been run in this environment.
+The exact unified diff is also supplied as `INTEGRATION-PATCH.patch`.
+
+## What this upgrade does
+
+- Embeds YouTube videos using the privacy-enhanced `youtube-nocookie.com` host.
+- Embeds Vimeo videos using the official Vimeo player host.
+- Plays direct MP4, M4V, WebM, OGV and OGG video URLs with native browser controls.
+- Uses a safe external-link fallback for other HTTPS hosts; it does not iframe arbitrary domains.
+- Rejects `javascript:`, `data:`, credential-bearing URLs and insecure arbitrary HTTP URLs.
+- Upgrades HTTP YouTube/Vimeo URLs to HTTPS.
+- Adds a nested lesson-route layout and scoped CSS module, without editing the 28k-line global stylesheet.
+- Corrects mobile curriculum behaviour by removing the nested fixed-height scrolling list below 900px.
+- Improves reading width, body typography, headings, tables, code blocks, images, resources, focus indicators and touch target sizing.
+- Preserves all Supabase data queries, enrollment checks, completion tracking, curriculum navigation and lesson content.
+
+## GitHub installation order
+
+1. Add the five source files listed above at their exact paths.
+2. Edit `src/app/learn/[courseSlug]/[lessonSlug]/page.tsx` using the two small changes above.
+3. Commit with: `Upgrade lesson player and responsive learning experience`.
+4. Check the Vercel deployment and inspect its complete build log.
+
+## Test cases included
+
+`tests/lesson-video.test.cjs` covers YouTube watch/short/embed URLs, Vimeo, direct video files, unknown HTTPS providers and rejected unsafe URLs. The test file expects the TypeScript helper to be compiled to `compiled/lesson-video.js`; the command used for the verification run is recorded in `AUDIT-RESULTS.txt`.
+
+## Important scope boundary
+
+This package does not claim to sanitise stored lesson HTML. The current page renders `lesson.content_html` with `dangerouslySetInnerHTML`. A safe sanitisation change should be implemented at the authoring/save boundary using a maintained allowlist sanitizer and checked against existing lesson content. This package deliberately avoids a brittle regular-expression HTML sanitizer and does not alter the stored course material.
