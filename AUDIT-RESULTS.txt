@@ -1,32 +1,37 @@
-RUFFNECK LEARN — ASSESSMENT RESULTS SCORING INTEGRATION v1
+RUFFNECK LEARN — ASSESSMENT RESULT DETAIL SCORING INTEGRATION v1
 Audit date: 2026-12-28
 Repository: https://github.com/zaksz1991/ruffneck-lms
 Branch inspected: main
 
+SOURCE VERIFIED
+- src/app/student/assessment/results/[attemptId]/page.tsx (1,774 lines)
+- src/lib/assessment-results-scoring.ts (108 lines)
+
 FINDINGS
-1. PASS — Shared scoring utility exists at src/lib/assessment-results-scoring.ts.
-2. PASS — Regression tests exist at tests/assessment-results-scoring.test.mjs.
-3. FAIL — src/app/student/assessment/results/page.tsx still defines and calls a local calculatePercentage() function instead of the shared utility.
-4. FAIL — The local function calculates from earned_points/total_points before using the stored score. That conflicts with the shared helper's documented rule that stored score is already a percentage and is canonical.
-5. FAIL — Invalid/missing scores currently return 0 and therefore can be displayed as 0% / Not passed and can distort average and passing-rate metrics.
-6. PASS — The current page already renders zero/invalid time_spent_seconds as "Not recorded" in its local formatter; the integration standardizes this through the shared helper.
+1. PASS — Shared scoring utility exists and documents assessment_attempts.score as the canonical 0–100 percentage.
+2. PASS — The helper provides normalizeAssessmentAttempt(), formatAssessmentPercentage(), and formatAssessmentDuration().
+3. FAIL — The individual result-detail route still contains its own calculatePercentage() implementation.
+4. FAIL — The detail page calculates percentage from earned_points/total_points before considering the canonical stored score.
+5. FAIL — Missing or invalid scores are rendered as 0% and classified as Not Passed.
+6. FAIL — The detail page has its own duration formatter rather than using the shared formatter.
+7. PASS — The detail query checks both attempt id and authenticated student_id before displaying the result.
+8. PASS — The question lookup is bounded to question IDs from that attempt and the attempt's course.
 
 PATCH SCOPE
-- One existing file: src/app/student/assessment/results/page.tsx
-- No database changes.
+- One existing file: src/app/student/assessment/results/[attemptId]/page.tsx
+- Reuses existing src/lib/assessment-results-scoring.ts
+- No database migration.
 - No dependency changes.
-- No duplicate helper or test files.
-- No change to authentication or student_id ownership filtering.
+- No change to assessment_answers, attempt ownership checks, question review query, or grading records.
 
 VALIDATION STATUS
-- Live source inspection: PASS for the assessment-results overview page.
-- Patch instructions reviewed against the currently visible source sections: PASS.
-- TypeScript compilation of the modified page: NOT RUN (the patch has not been applied to the repository).
-- Existing Node regression tests: NOT RUN in this environment.
+- Live source inspection: PASS.
+- Patch instructions mapped to current source blocks: PASS.
+- Modified TSX compilation: NOT RUN (the patch has not been applied).
+- Existing shared-helper regression tests: NOT RUN in this environment.
 - Full Next.js production build: NOT RUN.
 - Browser/mobile rendering: NOT TESTED.
-- Individual result-detail page: NOT AUDITED / NOT MODIFIED.
 - Vercel deployment: NOT DEPLOYED.
 
 IMPORTANT
-This is an integration package with precise GitHub web-editor instructions, not a completed deployment. Do not claim production readiness until the repository build and live checks pass.
+This package is a focused GitHub web-editor patch guide, not a completed deployment. Do not claim production readiness until Vercel build and student-account tests pass.

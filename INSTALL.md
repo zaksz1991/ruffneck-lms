@@ -1,141 +1,87 @@
-# RuffNeck Learn — Assessment Results Scoring Integration v1
+# RuffNeck Learn — Assessment Result Detail Scoring Integration v1
 
-## Purpose
+## Scope
 
-Integrate the already-present shared scoring utility into the student assessment-results overview. This closes a live integration gap: the shared utility exists in `src/lib/assessment-results-scoring.ts`, but the current results page still contains its own older `calculatePercentage()` function.
+This is the next assessment-results correction after the overview-page integration guide. It updates only:
 
-This is a focused GUI-edit update. It does not replace the entire 1,571-line results page and does not touch unrelated layout or styles.
+`src/app/student/assessment/results/[attemptId]/page.tsx`
 
-## File to edit
+It reuses the existing shared helper:
 
-`src/app/student/assessment/results/page.tsx`
+`src/lib/assessment-results-scoring.ts`
 
-The shared helper and regression tests are already present in the repository:
+Do not add another scoring utility, test suite, migration, or dependency. Do not replace the full 1,774-line page; make the focused edits below in GitHub's web editor.
 
-- `src/lib/assessment-results-scoring.ts`
-- `tests/assessment-results-scoring.test.mjs`
+## 1. Add the helper import
 
-Do not add duplicate copies of either file.
-
-## 1. Add the shared helper import
-
-At the top of `page.tsx`, after the existing imports, add:
+At the top of the file, add this import below the existing imports:
 
 ```tsx
 import {
   formatAssessmentDuration,
   formatAssessmentPercentage,
   normalizeAssessmentAttempt,
-  summarizeAssessmentAttempts,
 } from "@/lib/assessment-results-scoring";
 ```
 
-## 2. Remove the duplicate percentage function
+## 2. Remove duplicate local scoring and duration functions
 
-Delete the entire local `calculatePercentage(attempt: AssessmentAttempt): number` function. It begins immediately after the `Course` type and ends just before `formatDate()`.
-
-Keep `formatDate()` and `formatPoints()`.
-
-## 3. Remove the duplicate duration function
-
-Delete the entire local `formatDuration(seconds: number | null)` function. The page will use `formatAssessmentDuration()` from the shared helper instead.
-
-## 4. Replace the summary calculation
-
-Find this existing block:
+Delete the complete local function:
 
 ```tsx
-  const percentages = attempts.map(calculatePercentage);
-
-  const averageScore =
-    percentages.length > 0
-      ? Math.round(
-          percentages.reduce((sum, value) => sum + value, 0) /
-            percentages.length
-        )
-      : 0;
-
-  const bestScore =
-    percentages.length > 0 ? Math.max(...percentages) : 0;
-  const passedAttempts = percentages.filter(
-    (score) => score >= 70
-  ).length;
+function calculatePercentage(attempt: AssessmentAttempt): number {
+  // ...
+}
 ```
 
-Replace it with:
+It starts immediately after the `Course` type and ends immediately before `formatDate()`.
 
-```tsx
-  const assessmentSummary = summarizeAssessmentAttempts(attempts);
-  const averageScore = assessmentSummary.averageScore;
-  const bestScore = assessmentSummary.bestScore;
-  const passedAttempts = assessmentSummary.passedCount;
-  const validAttemptCount = assessmentSummary.validAttemptsCount;
-  const passingRate =
-    validAttemptCount > 0
-      ? Math.round((passedAttempts / validAttemptCount) * 100)
-      : null;
-```
+Also delete the complete local `formatDuration(seconds: number | null)` function. Keep `formatDate()`, `formatPoints()`, `getQuestionText()`, and `parseOptions()`.
 
-Invalid or missing scores are now excluded from the average, best score, and passing-rate denominator. They are not silently converted to 0%.
-
-## 5. Update the average-score card
-
-Find the first summary-card output:
-
-```tsx
-{averageScore}%
-```
-
-Replace it with:
-
-```tsx
-{averageScore === null ? "Unavailable" : `${averageScore}%`}
-```
-
-In the progress-fill style immediately below it, change:
-
-```tsx
-style={{ width: `${averageScore}%` }}
-```
-
-to:
-
-```tsx
-style={{ width: `${averageScore ?? 0}%` }}
-```
-
-## 6. Update the best-score card
+## 3. Normalize the attempt using the shared helper
 
 Find:
 
 ```tsx
-{bestScore}%
+  const percentage = calculatePercentage(attempt);
+  const passed = percentage >= 70;
 ```
 
 Replace it with:
 
 ```tsx
-{bestScore === null ? "Unavailable" : `${bestScore}%`}
+  const normalizedAttempt = normalizeAssessmentAttempt(attempt);
+  const percentage = normalizedAttempt.percentage;
+  const passed = percentage !== null && percentage >= 70;
 ```
 
-## 7. Normalize each assessment row
+This makes the saved `assessment_attempts.score` the canonical percentage. Invalid or missing results remain unavailable rather than becoming a false 0% failure.
 
-Inside `attempts.map((attempt) => { ... })`, find:
+## 4. Update the score banner
+
+Find the banner class expression:
 
 ```tsx
-const percentage = calculatePercentage(attempt);
-const passed = percentage >= 70;
+className={`rn-detail-score-banner ${
+  passed
+    ? "rn-detail-banner-passed"
+    : "rn-detail-banner-failed"
+}`}
 ```
 
 Replace it with:
 
 ```tsx
-const normalized = normalizeAssessmentAttempt(attempt);
-const percentage = normalized.percentage;
-const passed = percentage !== null && percentage >= 70;
+className={`rn-detail-score-banner ${
+  percentage === null
+    ? "rn-detail-banner-unavailable"
+    : passed
+      ? "rn-detail-banner-passed"
+      : "rn-detail-banner-failed"
+}`}
 ```
 
-Then find the score text:
+Find the score output:
 
 ```tsx
 {percentage}%
@@ -147,28 +93,12 @@ Replace it with:
 {formatAssessmentPercentage(percentage)}
 ```
 
-Find the status label's conditional text:
-
-```tsx
-{passed ? "Passed" : "Not passed"}
-```
-
-Replace it with:
-
-```tsx
-{percentage === null
-  ? "Score unavailable"
-  : passed
-    ? "Passed"
-    : "Not passed"}
-```
-
-Find the footer note conditional:
+Find the banner description conditional:
 
 ```tsx
 {passed
-  ? "You reached the passing threshold."
-  : "Review your answers to improve."}
+  ? "You reached the passing threshold for this assessment."
+  : "Your score is below the 70% passing threshold."}
 ```
 
 Replace it with:
@@ -177,18 +107,110 @@ Replace it with:
 {percentage === null
   ? "A valid score was not recorded for this attempt."
   : passed
-    ? "You reached the passing threshold."
-    : "Review your answers to improve."}
+    ? "You reached the passing threshold for this assessment."
+    : "Your score is below the 70% passing threshold."}
 ```
 
-## 8. Replace duration formatting
+## 5. Update the banner status badge
+
+Replace the class expression inside `rn-detail-status-badge` with:
+
+```tsx
+className={`rn-detail-status-badge ${
+  percentage === null
+    ? "rn-detail-status-unavailable"
+    : passed
+      ? "rn-detail-status-passed"
+      : "rn-detail-status-failed"
+}`}
+```
+
+Replace its icon expression:
+
+```tsx
+{passed ? "✓" : "!"}
+```
+
+with:
+
+```tsx
+{percentage === null ? "i" : passed ? "✓" : "!"}
+```
+
+Replace its label expression:
+
+```tsx
+{passed ? "Assessment Passed" : "Not Passed"}
+```
+
+with:
+
+```tsx
+{percentage === null
+  ? "Score unavailable"
+  : passed
+    ? "Assessment Passed"
+    : "Not Passed"}
+```
+
+## 6. Update the sidebar summary
+
+Replace:
+
+```tsx
+<strong>{percentage}%</strong>
+```
+
+with:
+
+```tsx
+<strong>{formatAssessmentPercentage(percentage)}</strong>
+```
+
+Replace the final-status class expression:
+
+```tsx
+className={
+  passed
+    ? "rn-detail-summary-passed"
+    : "rn-detail-summary-failed"
+}
+```
+
+with:
+
+```tsx
+className={
+  percentage === null
+    ? "rn-detail-summary-unavailable"
+    : passed
+      ? "rn-detail-summary-passed"
+      : "rn-detail-summary-failed"
+}
+```
+
+Replace:
+
+```tsx
+{passed ? "Passed" : "Not passed"}
+```
+
+with:
+
+```tsx
+{percentage === null
+  ? "Unavailable"
+  : passed
+    ? "Passed"
+    : "Not passed"}
+```
+
+## 7. Use the shared duration formatter
 
 Find:
 
 ```tsx
-{formatDuration(
-  attempt.time_spent_seconds
-)}
+{formatDuration(attempt.time_spent_seconds)}
 ```
 
 Replace it with:
@@ -197,64 +219,51 @@ Replace it with:
 {formatAssessmentDuration(attempt.time_spent_seconds)}
 ```
 
-## 9. Update the sidebar progress summary
+## 8. Add neutral styles for unavailable scores
 
-Find the sidebar average output:
+Inside the page's existing `<style>{` block`, add these three rules next to their matching existing rules:
 
-```tsx
-<strong>{averageScore}%</strong>
+After `.rn-detail-banner-failed`:
+
+```css
+.rn-detail-banner-unavailable {
+  border-top: 3px solid #94a3b8;
+}
 ```
 
-Replace it with:
+After `.rn-detail-status-failed`:
 
-```tsx
-<strong>
-  {averageScore === null ? "Unavailable" : `${averageScore}%`}
-</strong>
+```css
+.rn-detail-status-unavailable {
+  background: #eef2f6;
+  color: #475569;
+}
 ```
 
-In its progress-fill style, replace:
+After `.rn-detail-summary-failed`:
 
-```tsx
-width: `${averageScore}%`,
+```css
+.rn-detail-summary-unavailable {
+  color: #475569;
+}
 ```
 
-with:
-
-```tsx
-width: `${averageScore ?? 0}%`,
-```
-
-For passing rate, replace the existing expression that divides `passedAttempts` by `attempts.length` with:
-
-```tsx
-<strong>
-  {passingRate === null ? "Unavailable" : `${passingRate}%`}
-</strong>
-```
-
-Replace the corresponding progress-fill width expression with:
-
-```tsx
-width: `${passingRate ?? 0}%`,
-```
-
-## 10. Commit
+## 9. Commit
 
 Suggested commit message:
 
-`Integrate canonical assessment score normalization`
+`Normalize individual assessment result details`
 
-Do not modify the Supabase records. Do not divide the stored `score` field by `total_questions`. The helper treats a valid stored `score` as the canonical percentage and only derives a percentage from points when the stored score is absent and `total_points` is positive.
+## 10. Verify after deployment
 
-## Verification
+After Vercel reports a successful production build:
 
-After committing:
+1. Sign in as a student and open a completed attempt from `/student/assessment/results`.
+2. For a legacy row where `score = 100` and points are `0/0`, the detail page must show `100%`, not `0%` or `Unavailable`.
+3. If `score` is missing and `earned_points = 7`, `total_points = 10`, it should show `70%`.
+4. If `score = 833`, it should show `Unavailable` / `Score unavailable`, not `833%`, `0%`, or `Not Passed`.
+5. A missing or zero duration should show `Not recorded`.
+6. Confirm another student's attempt remains inaccessible (the existing `student_id = user.id` filter must remain untouched).
+7. Confirm question review, explanations, answer options, points, retake links, and responsive layout still render.
 
-1. Confirm Vercel completes a production build.
-2. Open `/student/assessment/results` using a student account.
-3. Verify the legacy 100, 100, and 92 score rows display as 100%, 100%, and 92% even where legacy point totals are 0/0.
-4. Verify rows with invalid or missing score data display `Unavailable` / `Score unavailable`, not `0%` / `Not passed`.
-5. Verify zero legacy durations display `Not recorded`.
-
-This update only integrates the assessment-results overview. The individual result-detail route is not changed by this package because its current source was not verified in this audit. Do not mark that detail route fixed until it is inspected and updated separately.
+This change only affects display normalization. It does not modify stored assessment attempts or change grading rules.
