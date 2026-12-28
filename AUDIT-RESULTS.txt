@@ -1,51 +1,40 @@
-RUFFNECK LEARN HEADER VISUAL AUDIT / UPGRADE v1
+RUFFNECK LEARN — COURSE CATALOGUE & DETAIL VISUAL UPGRADE v1
 
-Source audited from GitHub main:
-- src/components/Header.tsx
-- src/components/Header.module.css
-- src/app/layout.tsx (dependency check only)
+SOURCE AUDIT
+- Inspected current main branch: src/app/courses/page.tsx (212 lines)
+- Inspected current main branch: src/app/courses/[slug]/page.tsx (993 lines)
+- Inspected current main branch: src/app/globals.css (28,987 lines)
+- Inspected deployed /courses page content.
 
-Confirmed issues in the existing Header.module.css:
-- Dropdown section heading #8290a3 on white: 3.25:1 contrast.
-- Dropdown description #758398 on white: 3.85:1 contrast.
-- Mobile section heading #8190a3 on white: 3.26:1 contrast.
-- Company strip brand reaches 9px at <=520px and remains 9px at <=350px.
-- Brand caption is 10px desktop, 9px at <=1180px and 9px on small mobile.
-- Desktop navigation shrinks to 11px at <=1180px.
-- Focus outline is a translucent 35% blue ring and is not visually robust across all focus targets.
-- Sign-in links and menu item links do not have a consistent explicit focus-visible rule.
+CONFIRMED FINDINGS
+1. Course catalogue metadata headings use #8491a2 at 10px; this is too small and has insufficient WCAG AA normal-text contrast on white.
+2. Catalogue metadata is specified in more than one appended stylesheet section, creating cascade complexity.
+3. Individual course-detail styles reference --rn-course-muted, --rn-course-border, --rn-course-navy, --rn-course-cyan and --rn-course-gold. The latest .rn-course-experience block defines similarly named --rn-muted, --rn-border, --rn-navy, --rn-cyan and --rn-gold instead. The package defines the exact referenced --rn-course-* tokens on the route root.
+4. Lesson metadata is styled at 0.75rem (12px), and some course detail supporting text is styled at 0.8rem (12.8px).
+5. Existing catalogue responsive layout uses 3 columns, 2 columns below 1000px and 1 column below 640px. The upgrade preserves this behaviour.
+6. Existing course detail mobile layout already uses 2-column statistics and collapses content grids; the upgrade preserves those behaviours.
 
-Corrections in the supplied COMPLETE Header.module.css replacement:
-- Dropdown and mobile headings use #596579.
-- Dropdown descriptions use #596579, including hover-state treatment with #334155.
-- Supporting/navigation text sizes increased; key text is generally 12px or larger.
-- Mobile navigation links use 14px.
-- Mobile controls use a 44px minimum target height.
-- A solid focus ring is applied to the brand, navigation, menu, sign-in/sign-out and mobile controls.
-- Small-screen dropdown width is constrained to the viewport.
-- Reduced-motion handling is retained.
-- Increased-contrast preference is supported; company-strip text remains white in that mode.
-- Existing CSS module class names are retained.
+PACKAGE CONTENTS
+- src/app/courses/layout.tsx — actual nested layout that loads the new stylesheet for /courses and /courses/[slug].
+- src/app/courses/courses-visual.css — route-scoped stylesheet with colour, type, focus, card and responsive corrections.
+- INSTALL.md — GUI installation directions.
+- AUDIT-RESULTS.txt — this report.
 
-Computed contrast results:
-- #596579 on #ffffff: 5.90:1 (passes WCAG AA normal-text contrast).
-- #596579 on #f0f6fc: 5.42:1 (passes WCAG AA normal-text contrast).
-- #c4d1e2 on #0b1e3a: 10.76:1 (passes WCAG AA normal-text contrast).
-- #0a66c2 on #f0f6fc: 5.22:1 (passes WCAG AA normal-text contrast).
-- #334155 on #edf5fc: 9.40:1 (passes WCAG AA normal-text contrast).
-- #fbbf24 on #0b1e3a: 9.98:1 (passes WCAG AA normal-text contrast).
+VALIDATION
+- JSX/TypeScript source: inspected for syntactic simplicity; no existing page source replaced.
+- CSS parser (tinycss2): PASS.
+- Colour contrast: calculated programmatically for the revised key text colours.
+- Next.js production build: NOT RUN.
+- Browser screenshots at 320/375/768/1024px: NOT RUN.
+- Live Vercel deployment: NOT DEPLOYED.
+- WCAG conformance certification: NOT CLAIMED.
 
-Local validation performed on the supplied replacement:
-- PostCSS syntax parse: PASS.
-- Header.module.css expected class coverage: PASS (47/47 class names retained).
-- Contrast calculations: PASS for the listed combinations.
+This upgrade is scoped to course catalogue/detail routes only. It does not activate the separate global visual-accessibility.css file and does not depend on the earlier root-layout packages.
 
-Not performed:
-- Full Next.js production build.
-- Browser visual regression testing.
-- Real-device mobile testing.
-- Screen-reader / assistive-technology testing.
-- Deployment.
-
-Dependency note:
-The current GitHub main branch root layout still does not import visual-accessibility.css. This header module is imported directly by Header.tsx, so this focused header replacement can be applied independently of the root-layout visual-foundation package.
+CONTRAST CHECKS (computed WCAG relative luminance):
+- #475569 on #FFFFFF: 7.58:1
+- #475569 on #F5F8FC: 7.11:1
+- #005F73 on #FFFFFF: 7.28:1
+- #005F73 on #E8F5F8: 6.53:1
+- #164766 on #EEF6FB: 9.03:1
+- #155C35 on #EAF7EF: 7.29:1

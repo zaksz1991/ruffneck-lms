@@ -1,0 +1,411 @@
+/*
+ * RuffNeck Learn — course catalogue and course detail visual corrections.
+ * Loaded by src/app/courses/layout.tsx for /courses and /courses/[slug].
+ * Selectors are scoped to the existing page roots; no global reset is added.
+ */
+
+/* -------------------------------------------------------------------------- */
+/* Shared course-page tokens and accessibility                               */
+/* -------------------------------------------------------------------------- */
+
+.rn-courses-page,
+.rn-course-experience {
+  --rn-course-navy: #0b1e3a;
+  --rn-course-cyan: #00b4d8;
+  --rn-course-cyan-text: #005f73;
+  --rn-course-gold: #fbbf24;
+  --rn-course-text: #172b45;
+  --rn-course-muted: #475569;
+  --rn-course-border: #d9e2ec;
+
+  color: var(--rn-course-text);
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.rn-courses-page a:focus-visible,
+.rn-course-experience a:focus-visible,
+.rn-course-experience button:focus-visible,
+.rn-course-experience summary:focus-visible,
+.rn-courses-page button:focus-visible {
+  outline: 3px solid var(--rn-course-cyan-text);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #ffffff;
+  border-radius: 7px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Course catalogue                                                           */
+/* -------------------------------------------------------------------------- */
+
+.rn-courses-page {
+  background: #f5f8fc;
+  color: #172b45;
+}
+
+.rn-courses-page .rn-courses-hero {
+  isolation: isolate;
+}
+
+.rn-courses-page .rn-courses-hero p {
+  color: #e8f1f8;
+}
+
+.rn-courses-page .rn-courses-hero-note {
+  color: #e8f1f8;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.rn-courses-page .rn-courses-hero-summary {
+  color: #ffffff;
+}
+
+.rn-courses-page .rn-courses-hero-summary p {
+  color: #e8f1f8;
+}
+
+.rn-courses-page .rn-course-catalogue-heading > p {
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.rn-courses-page .rn-course-catalogue-card {
+  min-height: 100%;
+  border-color: #d9e2ec;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(11 30 58 / 6%);
+}
+
+.rn-courses-page .rn-course-catalogue-card:hover {
+  border-color: #75cddd;
+  box-shadow: 0 16px 34px rgb(11 30 58 / 11%);
+}
+
+.rn-courses-page .rn-course-catalogue-body {
+  min-width: 0;
+}
+
+.rn-courses-page .rn-course-catalogue-body h3,
+.rn-courses-page .rn-course-catalogue-body h3 a {
+  color: #0b1e3a;
+  font-size: clamp(1.08rem, 1.4vw, 1.3rem);
+  line-height: 1.4;
+  text-decoration: none;
+  text-wrap: pretty;
+}
+
+.rn-courses-page .rn-course-catalogue-body h3 a:hover {
+  color: #005f73;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rn-courses-page .rn-course-catalogue-body > p {
+  color: #475569;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+.rn-courses-page .rn-course-catalogue-meta > * {
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid #d8e8ef;
+  background: #eef6fb;
+  color: #164766;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.rn-courses-page .rn-course-catalogue-meta .badge-free {
+  border-color: #a8d9bb;
+  background: #eaf7ef;
+  color: #155c35;
+}
+
+.rn-courses-page .rn-course-catalogue-details {
+  gap: 18px 26px;
+}
+
+.rn-courses-page .rn-course-catalogue-details span {
+  color: #34465c;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.rn-courses-page .rn-course-catalogue-details strong {
+  color: #596579;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+}
+
+.rn-courses-page .rn-course-catalogue-footer {
+  border-top-color: #e1e8f0;
+  background: #fbfdff;
+}
+
+.rn-courses-page .rn-course-view-link {
+  min-height: 44px;
+  border-color: #006b80;
+  background: #006b80;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+
+.rn-courses-page .rn-course-view-link:hover {
+  border-color: #0b1e3a;
+  background: #0b1e3a;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.rn-courses-page .rn-empty-state {
+  border-color: #d9e2ec;
+  background: #ffffff;
+  color: #172b45;
+}
+
+.rn-courses-page .rn-empty-state p {
+  color: #475569;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Individual course detail                                                   */
+/* -------------------------------------------------------------------------- */
+
+/* The existing detail styles referenced --rn-course-* tokens without
+   declaring them. Define the names actually used by those rules here. */
+.rn-course-experience.rn-course-experience {
+  --rn-course-navy: #0b1e3a;
+  --rn-course-cyan: #00b4d8;
+  --rn-course-gold: #fbbf24;
+  --rn-course-muted: #475569;
+  --rn-course-border: #d9e2ec;
+  --rn-course-text: #172b45;
+
+  color: var(--rn-course-text);
+}
+
+.rn-course-experience .rn-course-breadcrumb {
+  color: #475569;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.rn-course-experience .rn-course-breadcrumb a {
+  color: #005f73;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+
+.rn-course-experience .rn-course-breadcrumb a:hover {
+  color: #0b1e3a;
+  text-decoration-color: currentColor;
+}
+
+.rn-course-experience .rn-course-meta-row span {
+  color: #34465c;
+  font-size: 0.8125rem;
+}
+
+.rn-course-experience .rn-course-lead {
+  color: #ffffff;
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
+  line-height: 1.75;
+}
+
+.rn-course-experience .rn-course-description {
+  color: #e8f1f8;
+  font-size: 0.975rem;
+  line-height: 1.8;
+}
+
+.rn-course-experience .rn-course-stat-grid span {
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.rn-course-experience .rn-course-price-note,
+.rn-course-experience .rn-course-progress-box small,
+.rn-course-experience .rn-course-preview-price > span,
+.rn-course-experience .rn-course-secure-note,
+.rn-course-experience .rn-course-section-heading p,
+.rn-course-experience .rn-practical-card p,
+.rn-course-experience .rn-course-info-panel p,
+.rn-course-experience .rn-curriculum-summary-main p {
+  color: #475569;
+}
+
+.rn-course-experience .rn-course-secure-note {
+  font-size: 0.8125rem;
+}
+
+.rn-course-experience .rn-course-includes li {
+  color: #34465c;
+  font-size: 0.9375rem;
+}
+
+.rn-course-experience .rn-outcome-number,
+.rn-course-experience .rn-module-number,
+.rn-course-experience .rn-practical-card > span,
+.rn-course-experience .rn-lesson-meta span {
+  color: #005f73;
+}
+
+.rn-course-experience .rn-module-number {
+  background: #e8f5f8;
+}
+
+.rn-course-experience .rn-curriculum-summary-main p {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.rn-course-experience .rn-lesson-meta span {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.rn-course-experience .rn-lesson-title {
+  color: #0b1e3a;
+  font-size: 0.975rem;
+}
+
+.rn-course-experience a.rn-lesson-title:hover {
+  color: #005f73;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rn-course-experience .rn-lesson-open {
+  min-height: 44px;
+  padding: 9px 13px;
+  color: #0b1e3a;
+  font-size: 0.875rem;
+}
+
+.rn-course-experience a.rn-lesson-open:hover {
+  border-color: #005f73;
+  background: #e8f5f8;
+  color: #0b1e3a;
+}
+
+.rn-course-experience .rn-lesson-locked {
+  color: #475569;
+}
+
+.rn-course-experience .rn-course-final-cta p {
+  color: #e8f1f8;
+}
+
+.rn-course-experience .rn-course-final-cta .rn-button-primary {
+  background: #00b4d8;
+  color: #062238;
+}
+
+.rn-course-experience .rn-course-final-cta .rn-button-primary:hover {
+  background: #7de5f5;
+  color: #062238;
+}
+
+.rn-course-experience .rn-button-primary,
+.rn-course-experience .rn-button-secondary {
+  min-height: 46px;
+  font-size: 0.9375rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Responsive adjustments                                                     */
+/* -------------------------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+  .rn-courses-page .rn-course-catalogue-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .rn-courses-page .rn-course-catalogue-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rn-courses-page .rn-courses-hero h1 {
+    font-size: clamp(1.9rem, 8vw, 2.25rem);
+    line-height: 1.12;
+  }
+
+  .rn-courses-page .rn-course-catalogue-body {
+    padding: 20px;
+  }
+
+  .rn-courses-page .rn-course-catalogue-footer {
+    gap: 14px;
+    padding: 16px 20px;
+  }
+
+  .rn-courses-page .rn-course-view-link {
+    width: 100%;
+  }
+
+  .rn-course-experience .rn-course-meta-row {
+    align-items: flex-start;
+  }
+
+  .rn-course-experience .rn-curriculum-module > summary {
+    min-height: 60px;
+  }
+
+  .rn-course-experience .rn-curriculum-lesson {
+    align-items: flex-start;
+  }
+
+  .rn-course-experience .rn-lesson-open {
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 380px) {
+  .rn-course-experience .container {
+    width: calc(100% - 20px);
+  }
+
+  .rn-course-experience .rn-course-hero {
+    padding: 20px 14px;
+  }
+
+  .rn-course-experience .rn-course-preview-content {
+    padding: 18px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rn-courses-page *,
+  .rn-course-experience *,
+  .rn-courses-page *::before,
+  .rn-course-experience *::before,
+  .rn-courses-page *::after,
+  .rn-course-experience *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .rn-courses-page .rn-course-catalogue-card,
+  .rn-course-experience .rn-curriculum-module,
+  .rn-course-experience .rn-course-preview-card,
+  .rn-course-experience .rn-course-info-panel,
+  .rn-course-experience .rn-outcome-card,
+  .rn-course-experience .rn-practical-card {
+    border: 1px solid CanvasText;
+  }
+}
