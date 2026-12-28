@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import FreeCourseLeadMagnetBanner from "@/components/FreeCourseLeadMagnetBanner";
 
@@ -13,7 +14,23 @@ type Course = {
   level: string | null;
 };
 
-export default async function HomePage() {
+type HomePageProps = {
+  searchParams?: Promise<{
+    code?: string | string[];
+  }>;
+};
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  // Supabase may fall back to the allowed origin of the browser that started
+  // signup instead of the requested /auth/callback path. Forward PKCE codes
+  // from the root page to the existing callback handler before rendering.
+  const query = searchParams ? await searchParams : {};
+  const authCode = Array.isArray(query.code) ? query.code[0] : query.code;
+
+  if (authCode) {
+    redirect(`/auth/callback?code=${encodeURIComponent(authCode)}`);
+  }
+
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -33,6 +50,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <FreeCourseLeadMagnetBanner />
       <section className="hero">
         <div className="container">
           <div className="hero-grid">
