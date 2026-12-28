@@ -1,197 +1,191 @@
 /*
- * RuffNeck Learn — visual consistency and accessibility layer.
- * Imported last from layout.tsx so it resolves documented global cascade conflicts.
- * This is an additive layer; existing page layouts and component CSS remain intact.
+ * RuffNeck Learn — global visual and accessibility foundation.
+ * Imported last by layout.tsx so these shared tokens and scoped overrides
+ * take precedence over the existing global shell styles.
+ * Avoids universal descendant font overrides that can break icon/editor UI.
  */
 
 :root {
-  --rn-visual-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --rn-visual-link: #006b80;
-  --rn-visual-link-hover: #005f73;
-  --rn-visual-muted: #596579;
-  --rn-visual-focus: #005f73;
-  --rn-visual-canvas: #edf3fa;
-  --rn-visual-canvas-soft: #f6f8fc;
+  color-scheme: light;
+  --rn-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  --rn-text-primary: #172337;
+  --rn-text-secondary: #596579;
+  --rn-link: #006b80;
+  --rn-link-hover: #005568;
+  --rn-focus: #005f73;
+  --rn-border: #d7e0ea;
+  --rn-surface: #ffffff;
+  --rn-brand-navy: #0b1e3a;
+  --rn-brand-cyan: #00b4d8;
 }
 
-/* The app currently has a light visual system, not a dark theme. Keep native
-   controls consistent with that surface even when the device uses dark mode. */
 html {
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background-color: var(--rn-visual-canvas);
+  scroll-behavior: smooth;
 }
 
 body {
-  min-height: 100vh;
-  color: #27364b;
-  font-family: var(--rn-visual-font) !important;
-  background-color: var(--rn-visual-canvas) !important;
-  background-image:
-    radial-gradient(
-      ellipse 58rem 34rem at 0% 0%,
-      rgba(0, 180, 216, 0.105) 0%,
-      rgba(0, 180, 216, 0) 68%
-    ),
-    radial-gradient(
-      ellipse 48rem 32rem at 100% 9%,
-      rgba(251, 191, 36, 0.09) 0%,
-      rgba(251, 191, 36, 0) 66%
-    ),
-    linear-gradient(
-      180deg,
-      var(--rn-visual-canvas) 0%,
-      var(--rn-visual-canvas-soft) 42%,
-      #eaf1f8 100%
-    ) !important;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
+  color: var(--rn-text-primary);
+  font-family: var(--rn-font-sans);
+  font-size: 16px;
+  line-height: 1.6;
 }
 
-/* Normalize the text stack used by the shell and common content elements.
-   Code-oriented elements retain a monospace stack below. */
-body,
-body main,
-body section,
-body article,
-body aside,
-body nav,
-body footer,
-body p,
-body li,
-body label,
-body small,
-body span,
-body div,
-body button,
-body input,
-body select,
-body textarea,
-body h1,
-body h2,
-body h3,
-body h4,
-body h5,
-body h6,
-.site-header,
-.site-header *,
-.site-header .brand-name,
-.site-header .brand-name strong,
-.site-header .brand-name span,
-.site-header .nav,
-.site-header .nav a,
-.site-header .nav button,
-.rn-parent-brand,
-.rn-parent-brand *,
-.rn-parent-brand-link,
-.rn-parent-brand-link strong,
-.rn-parent-brand-link span,
-.rn-parent-brand-visit {
-  font-family: var(--rn-visual-font) !important;
+body :where(button, input, select, textarea) {
+  font-family: inherit;
 }
 
-body code,
-body pre,
-body kbd,
-body samp,
-body .monaco-editor,
-body .monaco-editor *,
-body .cm-editor,
-body .cm-editor * {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace !important;
+body :where(button, input, select, textarea):disabled {
+  cursor: not-allowed;
 }
 
-/* Default links: dark cyan passes WCAG AA for normal text on the site's
-   white and pale-blue content surfaces. Component classes still control
-   branded buttons and other explicitly styled links. */
-a {
-  color: var(--rn-visual-link);
+/* Default text links. Keep branded buttons, navigation actions and dark-hero
+   links under their own component styles. */
+a:not([class*="btn"]):not([class*="button"]):not([class*="signIn"]):not(
+    [class*="SignIn"]
+  ):not([class*="parentBrand"]):not([class*="parentVisit"]):not(
+    [class*="mobileMainWebsite"]
+  ) {
+  color: var(--rn-link);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 
-a:hover {
-  color: var(--rn-visual-link-hover);
+a:not([class*="btn"]):not([class*="button"]):not([class*="signIn"]):not(
+    [class*="SignIn"]
+  ):not([class*="parentBrand"]):not([class*="parentVisit"]):not(
+    [class*="mobileMainWebsite"]
+  ):hover {
+  color: var(--rn-link-hover);
 }
 
-/* Keep text links on the two dark course hero surfaces readable. */
-.rn-course-hero a:not(.rn-button):not(.rn-button-primary):not(.rn-button-secondary),
-.rn-courses-page .rn-courses-hero a:not(.rn-button):not(.rn-button-primary):not(.rn-button-secondary) {
-  color: #fbbf24;
+/* CSS Modules generate hashed class names. The substring selectors below
+   target the actual Header.module.css classes without requiring its 671-line
+   component stylesheet to be replaced. */
+[class*="headerRoot"] a[class*="navLink"],
+[class*="headerRoot"] button[class*="moreButton"],
+[class*="headerRoot"] a[class*="mobileLink"] {
+  color: #334155;
+  font-family: var(--rn-font-sans);
+  font-size: 13px;
 }
 
-.rn-course-hero a:not(.rn-button):not(.rn-button-primary):not(.rn-button-secondary):hover,
-.rn-courses-page .rn-courses-hero a:not(.rn-button):not(.rn-button-primary):not(.rn-button-secondary):hover {
-  color: #ffe8a3;
+[class*="headerRoot"] a[class*="navLink"]:hover,
+[class*="headerRoot"] button[class*="moreButton"]:hover,
+[class*="headerRoot"] a[class*="mobileLink"]:hover,
+[class*="headerRoot"] a[class*="activeLink"] {
+  color: #075985;
 }
 
-/* Header hover states previously used bright cyan on white. That pair is
-   only 2.46:1, so use accessible dark cyan while preserving navy branding. */
-.site-header .nav a:hover,
-.site-header .nav > a:hover,
-.site-header .nav > a:focus-visible,
-.site-header .nav-button:hover,
-.site-header .brand-name:hover strong,
-.rn-parent-brand-visit:hover {
-  color: var(--rn-visual-link) !important;
+[class*="headerRoot"] [class*="menuHeading"],
+[class*="headerRoot"] [class*="mobileSectionHeading"] {
+  color: var(--rn-text-secondary);
+  font-size: 11px;
 }
 
-/* Small metadata labels in the catalogue were too pale and too small. */
-.rn-courses-page .rn-course-catalogue-details strong {
-  color: var(--rn-visual-muted);
+[class*="headerRoot"] [class*="menuItemDescription"] {
+  color: var(--rn-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+[class*="headerRoot"] [class*="brandCaption"] {
+  color: #596579;
+  font-size: 11px;
+}
+
+[class*="headerRoot"] [class*="parentBrand"],
+[class*="headerRoot"] [class*="parentVisit"] {
   font-size: 12px;
 }
 
-.rn-courses-page .rn-course-catalogue .rn-eyebrow {
-  color: var(--rn-visual-link);
+[class*="headerRoot"] [class*="signInButton"],
+[class*="headerRoot"] [class*="desktopSignOut"],
+[class*="headerRoot"] [class*="mobileSignIn"],
+[class*="headerRoot"] [class*="mobileSignOut"],
+[class*="headerRoot"] [class*="mobileMainWebsite"] {
+  font-size: 13px;
 }
 
-.rn-courses-page .rn-course-catalogue-meta .rn-course-category {
-  font-size: 12px;
-}
-
-/* The social shell's muted token was below AA on its grey page canvas.
-   Keep muted copy readable on the light surfaces used by the LMS. */
-.muted,
-.rn-social-footer {
-  color: var(--rn-visual-muted);
-}
-
-/* Consistent visible keyboard focus. Inputs and ordinary links sit on light
-   surfaces; dark hero controls receive a gold focus ring in the next rule. */
+/* Clear keyboard focus on light surfaces. Dark hero sections use a gold ring. */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid var(--rn-visual-focus);
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--rn-focus);
   outline-offset: 3px;
+  box-shadow: 0 0 0 2px #ffffff;
 }
 
-.rn-course-hero a:focus-visible,
-.rn-course-hero button:focus-visible,
-.rn-courses-page .rn-courses-hero a:focus-visible,
-.rn-courses-page .rn-courses-hero button:focus-visible {
+.rn-course-hero :is(a, button):focus-visible,
+.rn-courses-page .rn-courses-hero :is(a, button):focus-visible {
   outline-color: #fbbf24;
+  box-shadow: 0 0 0 2px #0b1e3a;
 }
 
-/* Preserve legibility for form placeholders across browsers. */
 input::placeholder,
 textarea::placeholder {
-  color: var(--rn-visual-muted);
+  color: #596579;
   opacity: 1;
 }
 
-/* Touch targets for common small header links. */
-.rn-parent-brand-visit {
-  font-size: 12px !important;
+/* Shared small-text floor for shell elements; page-specific components retain
+   control over their own dense tables, editors and assessment interfaces. */
+.rn-social-footer,
+.rn-social-footer a {
+  color: #46566d;
+  font-size: 13px;
 }
 
-@media (max-width: 720px) {
-  .rn-parent-brand-link span {
-    font-size: 12px !important;
-    line-height: 1.4 !important;
+.rn-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10000;
+  transform: translateY(-160%);
+  padding: 11px 16px;
+  border: 2px solid #ffffff;
+  border-radius: 8px;
+  background: #0b1e3a;
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rn-skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid #005f73;
+  outline-offset: 3px;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+::selection {
+  background: #c8f2fa;
+  color: #0b1e3a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -200,9 +194,12 @@ textarea::placeholder {
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
-  textarea:focus-visible {
+  textarea:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 3px;
+    box-shadow: none;
   }
 }
 
@@ -214,5 +211,9 @@ textarea::placeholder {
     background: #ffffff !important;
     background-image: none !important;
     box-shadow: none !important;
+  }
+
+  .rn-skip-link {
+    display: none !important;
   }
 }

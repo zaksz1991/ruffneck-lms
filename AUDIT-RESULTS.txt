@@ -1,44 +1,31 @@
-RUFFNECK LEARN — VISUAL ACCESSIBILITY & CSS CONSISTENCY AUDIT
-Source audited: current GitHub main branch CSS and App Router layout
+RUFFNECK LEARN — ROOT LAYOUT & GLOBAL VISUAL FOUNDATION v3
 
-CONFIRMED FINDINGS
-1. globals.css uses --cyan-dim #0891b2 for normal anchors. Contrast is 3.52:1 on #f8fafc and 3.68:1 on white. This fails WCAG AA 4.5:1 for normal-sized text.
-2. globals.css uses #00b4d8 for header hover text on white. Contrast is 2.46:1.
-3. globals.css uses #8491a2 for 10px course-catalogue metadata on white. Contrast is 3.20:1.
-4. social-shell.css defines --rn-social-muted #64748b. It has 4.24:1 contrast on the #f0f2f5 certificate/social canvas and 4.38:1 on #f3f6f8; both fail the 4.5:1 normal-text criterion.
-5. Focus outlines are cyan or semi-transparent blue. The global cyan outline has 2.21:1 contrast against #edf3fa; this is below the 3:1 target for visual focus indicators.
-6. Root layout imports background-upgrade.css before social-shell.css. The later `body { background: var(--rn-social-bg) }` declaration in social-shell.css overrides the earlier canvas gradient declaration.
-7. Header CSS repeatedly forces Arial with !important while general content uses Inter-first stacks. Neither @import nor @font-face for Inter was found in globals.css; therefore Inter is not guaranteed to load.
-8. globals.css contains 28,987 lines and many appended overrides, including repeated header declarations and !important rules. This creates cascade complexity and makes visual regressions difficult to isolate.
-9. Current CSS has no `color-scheme` or `prefers-color-scheme` declaration. Native form-control rendering may vary with the user's browser/OS appearance preference.
+SOURCE FINDINGS CONFIRMED AGAINST CURRENT PUBLIC GITHUB MAIN:
+- layout.tsx did not import visual-accessibility.css.
+- Existing layout metadata consisted only of a generic title and description.
+- Existing HTML language was en.
+- Footer Main website link used NEXT_PUBLIC_SITE_URL, even though that variable is the LMS public origin used elsewhere in the application; this could point the link back to the LMS itself.
+- Header is implemented with CSS Modules, so plain .site-header selectors in the prior accessibility CSS did not match the actual component classes.
+- Header.module.css contains small text values including 9px, 10px and 11px labels, and translucent focus rings.
+- The previous visual-accessibility.css applied font-family !important to broad descendant selectors including every div and span, which risks overriding specialised component typography.
 
-CONTRAST CALCULATIONS (WCAG relative luminance formula)
-- #006b80 on #ffffff: 6.15:1 (AA pass)
-- #006b80 on #f8fafc: 5.88:1 (AA pass)
-- #006b80 on #f3f6f8: 5.67:1 (AA pass)
-- #005f73 on #ffffff: 7.28:1 (AA pass)
-- #005f73 on #edf3fa: 6.52:1 (AA pass)
-- #596579 on #ffffff: 5.90:1 (AA pass)
-- #596579 on #f3f6f8: 5.43:1 (AA pass)
+IMPLEMENTED IN THIS PACKAGE:
+- Full replacement src/app/layout.tsx.
+- Full replacement src/app/visual-accessibility.css.
+- Final global stylesheet activation.
+- Search/social metadata defaults, metadataBase and template.
+- en-NG document language, skip link and main landmark.
+- Correct fixed parent-website destination.
+- CSS-module-aware header readability selectors.
+- Targeted typography, contrast, focus, reduced motion and forced-colour rules.
 
-IMPLEMENTATION INCLUDED IN THIS PACKAGE
-- `src/app/visual-accessibility.css`: actual added stylesheet with semantic contrast tokens, consistent system font stack, corrected link/header hover colors, stronger focus indicators, improved muted/catalogue text, light native-control scheme and print/forced-colors handling.
-- `src/app/layout.tsx`: complete root layout replacement importing the new stylesheet last, after the existing global style layers.
-- Existing `globals.css`, page modules, route markup, lesson/assessment behavior and database schema are not replaced.
-- Dark course hero text and button classes retain their existing foreground/background treatments; dark hero focus receives a gold ring.
-- Monospace code elements/editors are explicitly protected from the sans-serif normalization.
-
-LOCAL STATIC VALIDATION
-- TypeScript/JSX transpilation of layout.tsx: PASS.
-- PostCSS parser validation of visual-accessibility.css: PASS (32 top-level rules).
-- Stylesheet import in root layout: PASS.
-- Print, forced-colors and monospace safeguards: PASS.
-- WCAG contrast calculations for new semantic color pairs: PASS.
-
-NOT VERIFIED
+NOT CLAIMED / NOT RUN:
 - Full Next.js production build.
-- Visual browser rendering or screenshots.
-- Cross-browser form-control appearance.
-- Keyboard focus traversal across all route types.
-- Mobile rendering on physical devices.
-- Accessibility certification.
+- Browser screenshot or responsive visual regression.
+- Full WCAG 2.2 AA audit or certification.
+- Assistive technology testing.
+- Search Console / crawler fetch validation.
+- Live Vercel deployment.
+
+IMPORTANT:
+The upgrade addresses the root layout and shared shell only. It does not replace the large globals.css file or claim to fix every page-specific CSS rule. Student dashboard, assessment, course catalogue, course detail and admin interfaces still require page-level audits after this shared foundation is deployed.

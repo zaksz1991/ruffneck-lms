@@ -1,47 +1,31 @@
-# RuffNeck Learn — Visual Accessibility & CSS Consistency v1
+# RuffNeck Learn — Root Layout & Global Visual Foundation v3
 
-## Included source files
+## Replace these two files
 
-- `src/app/visual-accessibility.css` — new final-layer stylesheet.
-- `src/app/layout.tsx` — complete replacement of the current root layout, with one additional CSS import.
-- `AUDIT-RESULTS.txt` — source findings, measured contrast ratios and validation limits.
+1. `src/app/layout.tsx`
+2. `src/app/visual-accessibility.css`
 
-This is a code package, not a patch-only instruction bundle. It does not replace `globals.css`, remove existing page styles, alter course content, or change database data.
+The ZIP contains full replacement files at those paths. This is not a patch or an instruction-only package.
 
-## Install through GitHub
+## What changed
 
-Repository: `zaksz1991/ruffneck-lms`
+- Activates `visual-accessibility.css` as the final global stylesheet import.
+- Adds production metadata base, title template, distinct default description, Open Graph, X/Twitter card metadata and crawler directives.
+- Adds Nigerian English document locale (`en-NG`).
+- Adds a keyboard-accessible skip link and a focusable main-content landmark.
+- Keeps the existing Header component and footer structure.
+- Fixes the footer's Main website link so it always points to RuffNeck Entertainment, rather than accidentally using the LMS site URL environment variable.
+- Replaces the previous broad descendant font override with scoped visual rules, avoiding forced font replacement inside every nested `div`, `span`, editor or icon element.
+- Improves header navigation and small-label readability, text-link contrast, keyboard focus indicators, reduced-motion support and forced-colour behaviour.
 
-1. Add `src/app/visual-accessibility.css` at that exact path using the file from this package.
-2. Replace `src/app/layout.tsx` with the complete replacement in this package.
-3. Commit both files with message: `Improve global typography and accessible color contrast`.
-4. Check the Vercel deployment log. Require the build to complete successfully before visually reviewing the site.
+## Preserve
 
-## Intended changes
+Do not delete `globals.css`, `certificate-social-print.css`, `background-upgrade.css`, `social-shell.css`, `Header.tsx` or `Header.module.css`.
 
-- Harmonises the site font stack around system UI fonts; no unconfigured external font download is introduced.
-- Corrects low-contrast global link colours on light surfaces.
-- Corrects white-header hover colours that used bright cyan text on white.
-- Darkens low-contrast course-catalogue metadata labels and increases their size.
-- Improves muted text contrast on pale application backgrounds.
-- Replaces translucent focus rings with high-contrast keyboard focus indicators.
-- Makes native form controls use the site's light colour scheme consistently.
-- Preserves the existing dark course hero text and button colour treatments.
-- Restores the page-canvas gradient that was overridden by the later `social-shell.css` body rule.
-- Preserves print backgrounds for certificates and documents.
+## Commit
 
-## Required post-deployment visual checks
+`Upgrade root layout metadata and activate accessible visual system`
 
-Review these routes at 320, 375, 768, 1024 and 1440 CSS-pixel viewport widths:
+## Validation boundary
 
-- Homepage
-- Course catalogue
-- Individual course page
-- Free-course registration
-- Student dashboard and forms
-- Assessment screens
-- Certificate view and print
-
-Also test keyboard navigation, browser autofill, selects, checkboxes, disabled controls, placeholder text and code-editor surfaces.
-
-No screenshot-based browser testing or full application production build was performed as part of preparing this package.
+These are complete replacement source files. A full Next.js build, Vercel deployment, screenshot comparison, assistive-technology test and page-by-page visual audit have not been run here. Do not describe this as WCAG-certified until those checks have been completed.
