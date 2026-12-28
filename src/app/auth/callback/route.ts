@@ -59,8 +59,6 @@ export async function GET(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        // Explicit typing is required because this project's TypeScript
-        // configuration does not contextually infer the Supabase callback type.
         setAll(cookies: CookieToSet[]) {
           cookiesToSet.push(...cookies);
         },
@@ -80,8 +78,9 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // When Supabase falls back to the app root, use signup metadata to send
-  // free-course registrants to the correct claim page after session exchange.
+  // If Supabase returned the PKCE code to the allowed site root, the homepage
+  // forwards it here without a `next` parameter. Recover the claim path from
+  // the metadata saved by the free-course signup form.
   const leadMagnetPath = getLeadMagnetClaimPath(
     data.session?.user.user_metadata
   );
@@ -92,6 +91,7 @@ export async function GET(request: NextRequest) {
     new URL(destination, requestUrl.origin)
   );
 
+  // Apply the session cookies to the final redirect response.
   cookiesToSet.forEach(({ name, value, options }) => {
     response.cookies.set(name, value, options);
   });
