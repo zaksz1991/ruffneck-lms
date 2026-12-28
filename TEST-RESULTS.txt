@@ -1,0 +1,13 @@
+Assessment score helper verification
+
+Command used:
+  tsc --strict --target ES2020 --module commonjs --outDir build src/lib/assessment-results.ts tests/assessment-results.test.ts
+  node build/tests/assessment-results.test.js
+
+Result:
+  PASS: 30 assessment scoring assertions
+
+Scope:
+  This verifies the shared helper and regression test file only.
+  It does not verify the two Next.js result pages after manual integration.
+  It does not constitute a full Next.js production build.
