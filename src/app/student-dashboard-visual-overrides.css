@@ -1,0 +1,141 @@
+/* Student dashboard visual corrections.
+   Higher-scoped selectors intentionally override PAGE_STYLES in the route
+   without changing its data fetching, JSX behaviour, or existing layout. */
+
+.rn-dashboard-page.rn-dashboard-page {
+  --dash-muted: #596579;
+  --dash-border: #dce4ed;
+  font-family: var(--rn-font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-eyebrow {
+  color: #006b80;
+  font-size: 12px;
+  letter-spacing: 0.11em;
+  line-height: 1.5;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-dashboard-intro {
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-button {
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-dashboard-stat > small {
+  color: #596579;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-profile-score > span {
+  color: #596579;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-profile-details p {
+  color: #596579;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-dashboard-card-text,
+.rn-dashboard-page.rn-dashboard-page .rn-dashboard-section-header p,
+.rn-dashboard-page.rn-dashboard-page .rn-empty-state p {
+  color: #596579;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-text-link {
+  color: #1264a3;
+  font-size: 13px;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-course-card-meta span {
+  color: #46566d;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-course-card-meta span:last-child {
+  color: #075568;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-course-card-body > p {
+  color: #596579;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-progress-header span {
+  color: #46566d;
+  font-size: 13px;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-course-card-footer > span {
+  color: #596579;
+  font-size: 13px;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-dashboard-action span {
+  color: #596579;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-dashboard-footer-note p {
+  color: #596579;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.rn-dashboard-page.rn-dashboard-page :is(a, button):focus-visible {
+  outline: 3px solid #005f73;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.rn-dashboard-page.rn-dashboard-page .rn-dashboard-action:focus-visible,
+.rn-dashboard-page.rn-dashboard-page .rn-course-card:focus-within {
+  border-color: #005f73;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px #005f73;
+}
+
+@media (max-width: 760px) {
+  .rn-dashboard-page.rn-dashboard-page .rn-dashboard-intro {
+    font-size: 15px;
+  }
+
+  .rn-dashboard-page.rn-dashboard-page .rn-dashboard-stat > small {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rn-dashboard-page.rn-dashboard-page .rn-dashboard-stat > small {
+    font-size: 12px;
+  }
+
+  .rn-dashboard-page.rn-dashboard-page .rn-course-card-meta span {
+    font-size: 12px;
+  }
+
+  .rn-dashboard-page.rn-dashboard-page .rn-dashboard-footer-note p {
+    font-size: 12px;
+  }
+}
+
+@media (forced-colors: active) {
+  .rn-dashboard-page.rn-dashboard-page :is(a, button):focus-visible,
+  .rn-dashboard-page.rn-dashboard-page .rn-dashboard-action:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+}

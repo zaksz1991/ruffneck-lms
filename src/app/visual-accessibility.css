@@ -1,9 +1,6 @@
-/*
- * RuffNeck Learn — global visual and accessibility foundation.
- * Imported last by layout.tsx so these shared tokens and scoped overrides
- * take precedence over the existing global shell styles.
- * Avoids universal descendant font overrides that can break icon/editor UI.
- */
+/* RuffNeck Learn global visual foundation.
+   Scoped to the page shell and known Header CSS-module class names.
+   Avoids global descendant font overrides that can break editors and icons. */
 
 :root {
   color-scheme: light;
@@ -24,7 +21,6 @@ html {
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-behavior: smooth;
 }
 
 body {
@@ -42,8 +38,6 @@ body :where(button, input, select, textarea):disabled {
   cursor: not-allowed;
 }
 
-/* Default text links. Keep branded buttons, navigation actions and dark-hero
-   links under their own component styles. */
 a:not([class*="btn"]):not([class*="button"]):not([class*="signIn"]):not(
     [class*="SignIn"]
   ):not([class*="parentBrand"]):not([class*="parentVisit"]):not(
@@ -62,28 +56,26 @@ a:not([class*="btn"]):not([class*="button"]):not([class*="signIn"]):not(
   color: var(--rn-link-hover);
 }
 
-/* CSS Modules generate hashed class names. The substring selectors below
-   target the actual Header.module.css classes without requiring its 671-line
-   component stylesheet to be replaced. */
-[class*="headerRoot"] a[class*="navLink"],
-[class*="headerRoot"] button[class*="moreButton"],
-[class*="headerRoot"] a[class*="mobileLink"] {
+/* Header uses CSS Modules, so match stable class-name fragments. */
+[class*="headerRoot"] [class*="navLink"],
+[class*="headerRoot"] [class*="moreButton"],
+[class*="headerRoot"] [class*="mobileLink"] {
   color: #334155;
   font-family: var(--rn-font-sans);
   font-size: 13px;
 }
 
-[class*="headerRoot"] a[class*="navLink"]:hover,
-[class*="headerRoot"] button[class*="moreButton"]:hover,
-[class*="headerRoot"] a[class*="mobileLink"]:hover,
-[class*="headerRoot"] a[class*="activeLink"] {
+[class*="headerRoot"] [class*="navLink"]:hover,
+[class*="headerRoot"] [class*="moreButton"]:hover,
+[class*="headerRoot"] [class*="mobileLink"]:hover,
+[class*="headerRoot"] [class*="activeLink"] {
   color: #075985;
 }
 
 [class*="headerRoot"] [class*="menuHeading"],
 [class*="headerRoot"] [class*="mobileSectionHeading"] {
   color: var(--rn-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 [class*="headerRoot"] [class*="menuItemDescription"] {
@@ -93,7 +85,7 @@ a:not([class*="btn"]):not([class*="button"]):not([class*="signIn"]):not(
 }
 
 [class*="headerRoot"] [class*="brandCaption"] {
-  color: #596579;
+  color: var(--rn-text-secondary);
   font-size: 11px;
 }
 
@@ -110,7 +102,14 @@ a:not([class*="btn"]):not([class*="button"]):not([class*="signIn"]):not(
   font-size: 13px;
 }
 
-/* Clear keyboard focus on light surfaces. Dark hero sections use a gold ring. */
+/* Override the Header module's translucent focus ring. */
+[class*="headerRoot"] :is(a, button):focus-visible {
+  outline: 3px solid var(--rn-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/* Site-wide focus treatment for light surfaces. */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -131,12 +130,10 @@ summary:focus-visible,
 
 input::placeholder,
 textarea::placeholder {
-  color: #596579;
+  color: var(--rn-text-secondary);
   opacity: 1;
 }
 
-/* Shared small-text floor for shell elements; page-specific components retain
-   control over their own dense tables, editors and assessment interfaces. */
 .rn-social-footer,
 .rn-social-footer a {
   color: #46566d;
@@ -161,7 +158,7 @@ textarea::placeholder {
 
 .rn-skip-link:focus {
   transform: translateY(0);
-  outline: 3px solid #005f73;
+  outline: 3px solid var(--rn-focus);
   outline-offset: 3px;
 }
 

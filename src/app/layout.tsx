@@ -6,18 +6,22 @@ import "./certificate-social-print.css";
 import "./background-upgrade.css";
 import "./social-shell.css";
 import "./visual-accessibility.css";
+import "./student-dashboard-visual-overrides.css";
 
 import { Header } from "@/components/Header";
 
 const SITE_URL = "https://ruffneck-lms.vercel.app";
 const SITE_NAME = "RuffNeck Learn";
 const SITE_DESCRIPTION =
-  "Learn practical AI, digital, data and professional skills online with RuffNeck Learn, the learning platform of RuffNeck Entertainment in Nigeria.";
+  "Practical online courses in AI literacy, digital skills, data, productivity and professional development for learners in Nigeria and across Africa.";
 const SOCIAL_IMAGE = "/brand/ruffneck-learn-banner.png";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "RuffNeck Learn | Practical AI & Digital Skills Courses in Nigeria",
+  title: {
+    default: "RuffNeck Learn | Practical AI & Digital Skills Courses in Nigeria",
+    template: "%s | RuffNeck Learn",
+  },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   authors: [
@@ -35,6 +39,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: "RuffNeck Learn | Practical AI & Digital Skills Courses in Nigeria",
     description: SITE_DESCRIPTION,
+    url: SITE_URL,
     images: [
       {
         url: SOCIAL_IMAGE,
@@ -49,17 +54,6 @@ export const metadata: Metadata = {
     title: "RuffNeck Learn | Practical AI & Digital Skills Courses in Nigeria",
     description: SITE_DESCRIPTION,
     images: [SOCIAL_IMAGE],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
   },
 };
 

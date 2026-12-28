@@ -1,31 +1,34 @@
-RUFFNECK LEARN — ROOT LAYOUT & GLOBAL VISUAL FOUNDATION v3
+RUFFNECK LEARN — VISUAL FOUNDATION v4 AUDIT
 
-SOURCE FINDINGS CONFIRMED AGAINST CURRENT PUBLIC GITHUB MAIN:
-- layout.tsx did not import visual-accessibility.css.
-- Existing layout metadata consisted only of a generic title and description.
-- Existing HTML language was en.
-- Footer Main website link used NEXT_PUBLIC_SITE_URL, even though that variable is the LMS public origin used elsewhere in the application; this could point the link back to the LMS itself.
-- Header is implemented with CSS Modules, so plain .site-header selectors in the prior accessibility CSS did not match the actual component classes.
-- Header.module.css contains small text values including 9px, 10px and 11px labels, and translucent focus rings.
-- The previous visual-accessibility.css applied font-family !important to broad descendant selectors including every div and span, which risks overriding specialised component typography.
+Audited repository sources:
+- src/app/layout.tsx
+- src/app/globals.css
+- src/app/visual-accessibility.css
+- src/app/student/dashboard/page.tsx
+- src/components/Header.tsx
+- src/components/Header.module.css
 
-IMPLEMENTED IN THIS PACKAGE:
-- Full replacement src/app/layout.tsx.
-- Full replacement src/app/visual-accessibility.css.
-- Final global stylesheet activation.
-- Search/social metadata defaults, metadataBase and template.
-- en-NG document language, skip link and main landmark.
-- Correct fixed parent-website destination.
-- CSS-module-aware header readability selectors.
-- Targeted typography, contrast, focus, reduced motion and forced-colour rules.
+Confirmed current-main findings:
+- Root layout does not import visual-accessibility.css.
+- Dashboard embeds PAGE_STYLES in the page and uses 10px, 11px, and 12px text in several non-decorative places.
+- Dashboard's small statistic text uses #8190a3.
+- Dashboard local focus outline is translucent cyan rgba(0, 180, 216, .35).
+- Header stylesheet uses 9px-11px on some labels and translucent focus outlines.
+- Existing global base font stack already uses a system sans-serif stack; no external font download is necessary for this visual fix.
 
-NOT CLAIMED / NOT RUN:
-- Full Next.js production build.
-- Browser screenshot or responsive visual regression.
-- Full WCAG 2.2 AA audit or certification.
-- Assistive technology testing.
-- Search Console / crawler fetch validation.
-- Live Vercel deployment.
+Contrast calculations (WCAG relative luminance formula):
+- #596579 on #FFFFFF: 5.90:1 (AA for normal text).
+- #596579 on #F3F6F9: 5.43:1 (AA for normal text).
+- #006B80 on #FFFFFF: 6.15:1 (AA for normal text).
+- #005568 on #FFFFFF: 8.40:1 (AA for normal text).
+- #005F73 on #FFFFFF: 7.28:1 (AA for normal text).
+- Existing #8190A3 on #FFFFFF: 3.26:1 (fails AA for normal text).
 
-IMPORTANT:
-The upgrade addresses the root layout and shared shell only. It does not replace the large globals.css file or claim to fix every page-specific CSS rule. Student dashboard, assessment, course catalogue, course detail and admin interfaces still require page-level audits after this shared foundation is deployed.
+Package checks:
+- Required source files present: PASS.
+- CSS override selectors are scoped to .rn-dashboard-page: PASS.
+- No new dependencies: PASS.
+- Existing dashboard business logic modified: NO.
+- Full Next.js build: NOT RUN.
+- Browser/mobile visual testing: NOT RUN.
+- WCAG certification: NOT CLAIMED.
