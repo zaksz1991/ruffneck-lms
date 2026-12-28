@@ -1,34 +1,32 @@
-RUFFNECK LEARN — FREE COURSE SEO & SOCIAL PREVIEW UPGRADE v1
+RUFFNECK LEARN — ASSESSMENT RESULTS SCORING INTEGRATION v1
+Audit date: 2026-12-28
+Repository: https://github.com/zaksz1991/ruffneck-lms
+Branch inspected: main
 
-Source reviewed:
-- src/app/free-course/page.tsx on GitHub main
-- src/app/layout.tsx on GitHub main
+FINDINGS
+1. PASS — Shared scoring utility exists at src/lib/assessment-results-scoring.ts.
+2. PASS — Regression tests exist at tests/assessment-results-scoring.test.mjs.
+3. FAIL — src/app/student/assessment/results/page.tsx still defines and calls a local calculatePercentage() function instead of the shared utility.
+4. FAIL — The local function calculates from earned_points/total_points before using the stored score. That conflicts with the shared helper's documented rule that stored score is already a percentage and is canonical.
+5. FAIL — Invalid/missing scores currently return 0 and therefore can be displayed as 0% / Not passed and can distort average and passing-rate metrics.
+6. PASS — The current page already renders zero/invalid time_spent_seconds as "Not recorded" in its local formatter; the integration standardizes this through the shared helper.
 
-Findings:
-- The free-course page had title, description and robots metadata.
-- It did not define a canonical URL.
-- It did not define Open Graph metadata.
-- It did not define Twitter/X card metadata.
-- The root layout did not define metadataBase, so this update uses absolute URLs.
-- The homepage already references /brand/ruffneck-learn-banner.png; the free-course preview uses that existing asset.
+PATCH SCOPE
+- One existing file: src/app/student/assessment/results/page.tsx
+- No database changes.
+- No dependency changes.
+- No duplicate helper or test files.
+- No change to authentication or student_id ownership filtering.
 
-Changes:
-- Adds canonical URL for /free-course.
-- Adds Open Graph title, description, URL, site name, locale, type and image.
-- Adds Twitter summary_large_image metadata.
-- Adds googleBot max-image-preview: large.
-- Preserves the current free-course page flow and form component.
+VALIDATION STATUS
+- Live source inspection: PASS for the assessment-results overview page.
+- Patch instructions reviewed against the currently visible source sections: PASS.
+- TypeScript compilation of the modified page: NOT RUN (the patch has not been applied to the repository).
+- Existing Node regression tests: NOT RUN in this environment.
+- Full Next.js production build: NOT RUN.
+- Browser/mobile rendering: NOT TESTED.
+- Individual result-detail page: NOT AUDITED / NOT MODIFIED.
+- Vercel deployment: NOT DEPLOYED.
 
-Static checks:
-- Metadata fields and absolute URLs inspected: PASS.
-- Existing form component invocation retained: PASS.
-- Existing query parameter course selection retained: PASS.
-- Existing visible page sections retained: PASS.
-- New dependencies: NONE.
-- Database migrations: NONE.
-- Full Next.js build: NOT RUN.
-- Browser/live deployment: NOT TESTED.
-- Actual social preview fetch/crawl: NOT TESTED.
-
-Important separate outstanding finding:
-The current GitHub main branch still uses `course.is_free === true || Number(course.price_ngn ?? 0) <= 0` in the free-course landing page and claim page. The prior free-course pricing-hardening package has not been reflected in the source inspected. This package does not fix that eligibility issue.
+IMPORTANT
+This is an integration package with precise GitHub web-editor instructions, not a completed deployment. Do not claim production readiness until the repository build and live checks pass.

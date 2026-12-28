@@ -1,55 +1,260 @@
-# RuffNeck Learn — Free Course SEO & Social Preview Upgrade v1
+# RuffNeck Learn — Assessment Results Scoring Integration v1
 
-## Scope
+## Purpose
 
-This package updates only the metadata for the existing `/free-course` page. It adds:
+Integrate the already-present shared scoring utility into the student assessment-results overview. This closes a live integration gap: the shared utility exists in `src/lib/assessment-results-scoring.ts`, but the current results page still contains its own older `calculatePercentage()` function.
 
-- A canonical URL to consolidate query-string variants of the offer page.
-- Open Graph metadata for link previews on Facebook, LinkedIn, WhatsApp and other Open Graph consumers.
-- A large-image Twitter/X card.
-- A large-image preview directive for Googlebot.
-- Explicit absolute image and page URLs so metadata does not depend on a `metadataBase` setting in the root layout.
+This is a focused GUI-edit update. It does not replace the entire 1,571-line results page and does not touch unrelated layout or styles.
 
-The visible page content and registration flow are retained.
+## File to edit
 
-## File replacement
+`src/app/student/assessment/results/page.tsx`
 
-Replace this file in `zaksz1991/ruffneck-lms`:
+The shared helper and regression tests are already present in the repository:
 
-`src/app/free-course/page.tsx`
+- `src/lib/assessment-results-scoring.ts`
+- `tests/assessment-results-scoring.test.mjs`
 
-Use the complete replacement file from this ZIP.
+Do not add duplicate copies of either file.
 
-Commit message:
+## 1. Add the shared helper import
 
-`Improve free course SEO and social sharing metadata`
+At the top of `page.tsx`, after the existing imports, add:
 
-## Image requirement
+```tsx
+import {
+  formatAssessmentDuration,
+  formatAssessmentPercentage,
+  normalizeAssessmentAttempt,
+  summarizeAssessmentAttempts,
+} from "@/lib/assessment-results-scoring";
+```
 
-The metadata references the same banner asset already used by the homepage:
+## 2. Remove the duplicate percentage function
 
-`public/brand/ruffneck-learn-banner.png`
+Delete the entire local `calculatePercentage(attempt: AssessmentAttempt): number` function. It begins immediately after the `Course` type and ends just before `formatDate()`.
 
-The deployed file must remain available at:
+Keep `formatDate()` and `formatPoints()`.
 
-`https://ruffneck-lms.vercel.app/brand/ruffneck-learn-banner.png`
+## 3. Remove the duplicate duration function
 
-The declared image dimensions are 1200 × 675 based on the homepage Image component dimensions. Verify the actual asset dimensions before relying on platform cropping behavior.
+Delete the entire local `formatDuration(seconds: number | null)` function. The page will use `formatAssessmentDuration()` from the shared helper instead.
 
-## No configuration changes
+## 4. Replace the summary calculation
 
-- No database migration.
-- No environment variables.
-- No new dependencies.
-- No Supabase setting changes.
-- No changes to authentication or enrollment.
+Find this existing block:
 
-## Verification after deployment
+```tsx
+  const percentages = attempts.map(calculatePercentage);
 
-1. Confirm the Vercel production build is `Ready`.
-2. Open `/free-course` and confirm the page content and sign-up form still render.
-3. Inspect the page source for `rel="canonical"`, `property="og:title"`, `property="og:image"`, and `name="twitter:card"`.
-4. Confirm the `og:image` URL returns the RuffNeck Learn banner.
-5. Use a social preview validator to test the deployed URL. Preview caches may need to be refreshed after deployment.
+  const averageScore =
+    percentages.length > 0
+      ? Math.round(
+          percentages.reduce((sum, value) => sum + value, 0) /
+            percentages.length
+        )
+      : 0;
 
-This package does not claim search ranking gains or actual social preview validation before deployment.
+  const bestScore =
+    percentages.length > 0 ? Math.max(...percentages) : 0;
+  const passedAttempts = percentages.filter(
+    (score) => score >= 70
+  ).length;
+```
+
+Replace it with:
+
+```tsx
+  const assessmentSummary = summarizeAssessmentAttempts(attempts);
+  const averageScore = assessmentSummary.averageScore;
+  const bestScore = assessmentSummary.bestScore;
+  const passedAttempts = assessmentSummary.passedCount;
+  const validAttemptCount = assessmentSummary.validAttemptsCount;
+  const passingRate =
+    validAttemptCount > 0
+      ? Math.round((passedAttempts / validAttemptCount) * 100)
+      : null;
+```
+
+Invalid or missing scores are now excluded from the average, best score, and passing-rate denominator. They are not silently converted to 0%.
+
+## 5. Update the average-score card
+
+Find the first summary-card output:
+
+```tsx
+{averageScore}%
+```
+
+Replace it with:
+
+```tsx
+{averageScore === null ? "Unavailable" : `${averageScore}%`}
+```
+
+In the progress-fill style immediately below it, change:
+
+```tsx
+style={{ width: `${averageScore}%` }}
+```
+
+to:
+
+```tsx
+style={{ width: `${averageScore ?? 0}%` }}
+```
+
+## 6. Update the best-score card
+
+Find:
+
+```tsx
+{bestScore}%
+```
+
+Replace it with:
+
+```tsx
+{bestScore === null ? "Unavailable" : `${bestScore}%`}
+```
+
+## 7. Normalize each assessment row
+
+Inside `attempts.map((attempt) => { ... })`, find:
+
+```tsx
+const percentage = calculatePercentage(attempt);
+const passed = percentage >= 70;
+```
+
+Replace it with:
+
+```tsx
+const normalized = normalizeAssessmentAttempt(attempt);
+const percentage = normalized.percentage;
+const passed = percentage !== null && percentage >= 70;
+```
+
+Then find the score text:
+
+```tsx
+{percentage}%
+```
+
+Replace it with:
+
+```tsx
+{formatAssessmentPercentage(percentage)}
+```
+
+Find the status label's conditional text:
+
+```tsx
+{passed ? "Passed" : "Not passed"}
+```
+
+Replace it with:
+
+```tsx
+{percentage === null
+  ? "Score unavailable"
+  : passed
+    ? "Passed"
+    : "Not passed"}
+```
+
+Find the footer note conditional:
+
+```tsx
+{passed
+  ? "You reached the passing threshold."
+  : "Review your answers to improve."}
+```
+
+Replace it with:
+
+```tsx
+{percentage === null
+  ? "A valid score was not recorded for this attempt."
+  : passed
+    ? "You reached the passing threshold."
+    : "Review your answers to improve."}
+```
+
+## 8. Replace duration formatting
+
+Find:
+
+```tsx
+{formatDuration(
+  attempt.time_spent_seconds
+)}
+```
+
+Replace it with:
+
+```tsx
+{formatAssessmentDuration(attempt.time_spent_seconds)}
+```
+
+## 9. Update the sidebar progress summary
+
+Find the sidebar average output:
+
+```tsx
+<strong>{averageScore}%</strong>
+```
+
+Replace it with:
+
+```tsx
+<strong>
+  {averageScore === null ? "Unavailable" : `${averageScore}%`}
+</strong>
+```
+
+In its progress-fill style, replace:
+
+```tsx
+width: `${averageScore}%`,
+```
+
+with:
+
+```tsx
+width: `${averageScore ?? 0}%`,
+```
+
+For passing rate, replace the existing expression that divides `passedAttempts` by `attempts.length` with:
+
+```tsx
+<strong>
+  {passingRate === null ? "Unavailable" : `${passingRate}%`}
+</strong>
+```
+
+Replace the corresponding progress-fill width expression with:
+
+```tsx
+width: `${passingRate ?? 0}%`,
+```
+
+## 10. Commit
+
+Suggested commit message:
+
+`Integrate canonical assessment score normalization`
+
+Do not modify the Supabase records. Do not divide the stored `score` field by `total_questions`. The helper treats a valid stored `score` as the canonical percentage and only derives a percentage from points when the stored score is absent and `total_points` is positive.
+
+## Verification
+
+After committing:
+
+1. Confirm Vercel completes a production build.
+2. Open `/student/assessment/results` using a student account.
+3. Verify the legacy 100, 100, and 92 score rows display as 100%, 100%, and 92% even where legacy point totals are 0/0.
+4. Verify rows with invalid or missing score data display `Unavailable` / `Score unavailable`, not `0%` / `Not passed`.
+5. Verify zero legacy durations display `Not recorded`.
+
+This update only integrates the assessment-results overview. The individual result-detail route is not changed by this package because its current source was not verified in this audit. Do not mark that detail route fixed until it is inspected and updated separately.
