@@ -1,0 +1,218 @@
+/*
+ * RuffNeck Learn — visual consistency and accessibility layer.
+ * Imported last from layout.tsx so it resolves documented global cascade conflicts.
+ * This is an additive layer; existing page layouts and component CSS remain intact.
+ */
+
+:root {
+  --rn-visual-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --rn-visual-link: #006b80;
+  --rn-visual-link-hover: #005f73;
+  --rn-visual-muted: #596579;
+  --rn-visual-focus: #005f73;
+  --rn-visual-canvas: #edf3fa;
+  --rn-visual-canvas-soft: #f6f8fc;
+}
+
+/* The app currently has a light visual system, not a dark theme. Keep native
+   controls consistent with that surface even when the device uses dark mode. */
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background-color: var(--rn-visual-canvas);
+}
+
+body {
+  min-height: 100vh;
+  color: #27364b;
+  font-family: var(--rn-visual-font) !important;
+  background-color: var(--rn-visual-canvas) !important;
+  background-image:
+    radial-gradient(
+      ellipse 58rem 34rem at 0% 0%,
+      rgba(0, 180, 216, 0.105) 0%,
+      rgba(0, 180, 216, 0) 68%
+    ),
+    radial-gradient(
+      ellipse 48rem 32rem at 100% 9%,
+      rgba(251, 191, 36, 0.09) 0%,
+      rgba(251, 191, 36, 0) 66%
+    ),
+    linear-gradient(
+      180deg,
+      var(--rn-visual-canvas) 0%,
+      var(--rn-visual-canvas-soft) 42%,
+      #eaf1f8 100%
+    ) !important;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* Normalize the text stack used by the shell and common content elements.
+   Code-oriented elements retain a monospace stack below. */
+body,
+body main,
+body section,
+body article,
+body aside,
+body nav,
+body footer,
+body p,
+body li,
+body label,
+body small,
+body span,
+body div,
+body button,
+body input,
+body select,
+body textarea,
+body h1,
+body h2,
+body h3,
+body h4,
+body h5,
+body h6,
+.site-header,
+.site-header *,
+.site-header .brand-name,
+.site-header .brand-name strong,
+.site-header .brand-name span,
+.site-header .nav,
+.site-header .nav a,
+.site-header .nav button,
+.rn-parent-brand,
+.rn-parent-brand *,
+.rn-parent-brand-link,
+.rn-parent-brand-link strong,
+.rn-parent-brand-link span,
+.rn-parent-brand-visit {
+  font-family: var(--rn-visual-font) !important;
+}
+
+body code,
+body pre,
+body kbd,
+body samp,
+body .monaco-editor,
+body .monaco-editor *,
+body .cm-editor,
+body .cm-editor * {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace !important;
+}
+
+/* Default links: dark cyan passes WCAG AA for normal text on the site's
+   white and pale-blue content surfaces. Component classes still control
+   branded buttons and other explicitly styled links. */
+a {
+  color: var(--rn-visual-link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--rn-visual-link-hover);
+}
+
+/* Keep text links on the two dark course hero surfaces readable. */
+.rn-course-hero a:not(.rn-button):not(.rn-button-primary):not(.rn-button-secondary),
+.rn-courses-page .rn-courses-hero a:not(.rn-button):not(.rn-button-primary):not(.rn-button-secondary) {
+  color: #fbbf24;
+}
+
+.rn-course-hero a:not(.rn-button):not(.rn-button-primary):not(.rn-button-secondary):hover,
+.rn-courses-page .rn-courses-hero a:not(.rn-button):not(.rn-button-primary):not(.rn-button-secondary):hover {
+  color: #ffe8a3;
+}
+
+/* Header hover states previously used bright cyan on white. That pair is
+   only 2.46:1, so use accessible dark cyan while preserving navy branding. */
+.site-header .nav a:hover,
+.site-header .nav > a:hover,
+.site-header .nav > a:focus-visible,
+.site-header .nav-button:hover,
+.site-header .brand-name:hover strong,
+.rn-parent-brand-visit:hover {
+  color: var(--rn-visual-link) !important;
+}
+
+/* Small metadata labels in the catalogue were too pale and too small. */
+.rn-courses-page .rn-course-catalogue-details strong {
+  color: var(--rn-visual-muted);
+  font-size: 12px;
+}
+
+.rn-courses-page .rn-course-catalogue .rn-eyebrow {
+  color: var(--rn-visual-link);
+}
+
+.rn-courses-page .rn-course-catalogue-meta .rn-course-category {
+  font-size: 12px;
+}
+
+/* The social shell's muted token was below AA on its grey page canvas.
+   Keep muted copy readable on the light surfaces used by the LMS. */
+.muted,
+.rn-social-footer {
+  color: var(--rn-visual-muted);
+}
+
+/* Consistent visible keyboard focus. Inputs and ordinary links sit on light
+   surfaces; dark hero controls receive a gold focus ring in the next rule. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--rn-visual-focus);
+  outline-offset: 3px;
+}
+
+.rn-course-hero a:focus-visible,
+.rn-course-hero button:focus-visible,
+.rn-courses-page .rn-courses-hero a:focus-visible,
+.rn-courses-page .rn-courses-hero button:focus-visible {
+  outline-color: #fbbf24;
+}
+
+/* Preserve legibility for form placeholders across browsers. */
+input::placeholder,
+textarea::placeholder {
+  color: var(--rn-visual-muted);
+  opacity: 1;
+}
+
+/* Touch targets for common small header links. */
+.rn-parent-brand-visit {
+  font-size: 12px !important;
+}
+
+@media (max-width: 720px) {
+  .rn-parent-brand-link span {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+  }
+}
+
+@media (forced-colors: active) {
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}
+
+@media print {
+  html,
+  body,
+  body > main,
+  body > footer.footer {
+    background: #ffffff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+}

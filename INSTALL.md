@@ -1,269 +1,47 @@
-# RuffNeck Learn — Assessment Result Detail Scoring Integration v1
+# RuffNeck Learn — Visual Accessibility & CSS Consistency v1
 
-## Scope
+## Included source files
 
-This is the next assessment-results correction after the overview-page integration guide. It updates only:
+- `src/app/visual-accessibility.css` — new final-layer stylesheet.
+- `src/app/layout.tsx` — complete replacement of the current root layout, with one additional CSS import.
+- `AUDIT-RESULTS.txt` — source findings, measured contrast ratios and validation limits.
 
-`src/app/student/assessment/results/[attemptId]/page.tsx`
+This is a code package, not a patch-only instruction bundle. It does not replace `globals.css`, remove existing page styles, alter course content, or change database data.
 
-It reuses the existing shared helper:
+## Install through GitHub
 
-`src/lib/assessment-results-scoring.ts`
+Repository: `zaksz1991/ruffneck-lms`
 
-Do not add another scoring utility, test suite, migration, or dependency. Do not replace the full 1,774-line page; make the focused edits below in GitHub's web editor.
+1. Add `src/app/visual-accessibility.css` at that exact path using the file from this package.
+2. Replace `src/app/layout.tsx` with the complete replacement in this package.
+3. Commit both files with message: `Improve global typography and accessible color contrast`.
+4. Check the Vercel deployment log. Require the build to complete successfully before visually reviewing the site.
 
-## 1. Add the helper import
+## Intended changes
 
-At the top of the file, add this import below the existing imports:
+- Harmonises the site font stack around system UI fonts; no unconfigured external font download is introduced.
+- Corrects low-contrast global link colours on light surfaces.
+- Corrects white-header hover colours that used bright cyan text on white.
+- Darkens low-contrast course-catalogue metadata labels and increases their size.
+- Improves muted text contrast on pale application backgrounds.
+- Replaces translucent focus rings with high-contrast keyboard focus indicators.
+- Makes native form controls use the site's light colour scheme consistently.
+- Preserves the existing dark course hero text and button colour treatments.
+- Restores the page-canvas gradient that was overridden by the later `social-shell.css` body rule.
+- Preserves print backgrounds for certificates and documents.
 
-```tsx
-import {
-  formatAssessmentDuration,
-  formatAssessmentPercentage,
-  normalizeAssessmentAttempt,
-} from "@/lib/assessment-results-scoring";
-```
+## Required post-deployment visual checks
 
-## 2. Remove duplicate local scoring and duration functions
+Review these routes at 320, 375, 768, 1024 and 1440 CSS-pixel viewport widths:
 
-Delete the complete local function:
+- Homepage
+- Course catalogue
+- Individual course page
+- Free-course registration
+- Student dashboard and forms
+- Assessment screens
+- Certificate view and print
 
-```tsx
-function calculatePercentage(attempt: AssessmentAttempt): number {
-  // ...
-}
-```
+Also test keyboard navigation, browser autofill, selects, checkboxes, disabled controls, placeholder text and code-editor surfaces.
 
-It starts immediately after the `Course` type and ends immediately before `formatDate()`.
-
-Also delete the complete local `formatDuration(seconds: number | null)` function. Keep `formatDate()`, `formatPoints()`, `getQuestionText()`, and `parseOptions()`.
-
-## 3. Normalize the attempt using the shared helper
-
-Find:
-
-```tsx
-  const percentage = calculatePercentage(attempt);
-  const passed = percentage >= 70;
-```
-
-Replace it with:
-
-```tsx
-  const normalizedAttempt = normalizeAssessmentAttempt(attempt);
-  const percentage = normalizedAttempt.percentage;
-  const passed = percentage !== null && percentage >= 70;
-```
-
-This makes the saved `assessment_attempts.score` the canonical percentage. Invalid or missing results remain unavailable rather than becoming a false 0% failure.
-
-## 4. Update the score banner
-
-Find the banner class expression:
-
-```tsx
-className={`rn-detail-score-banner ${
-  passed
-    ? "rn-detail-banner-passed"
-    : "rn-detail-banner-failed"
-}`}
-```
-
-Replace it with:
-
-```tsx
-className={`rn-detail-score-banner ${
-  percentage === null
-    ? "rn-detail-banner-unavailable"
-    : passed
-      ? "rn-detail-banner-passed"
-      : "rn-detail-banner-failed"
-}`}
-```
-
-Find the score output:
-
-```tsx
-{percentage}%
-```
-
-Replace it with:
-
-```tsx
-{formatAssessmentPercentage(percentage)}
-```
-
-Find the banner description conditional:
-
-```tsx
-{passed
-  ? "You reached the passing threshold for this assessment."
-  : "Your score is below the 70% passing threshold."}
-```
-
-Replace it with:
-
-```tsx
-{percentage === null
-  ? "A valid score was not recorded for this attempt."
-  : passed
-    ? "You reached the passing threshold for this assessment."
-    : "Your score is below the 70% passing threshold."}
-```
-
-## 5. Update the banner status badge
-
-Replace the class expression inside `rn-detail-status-badge` with:
-
-```tsx
-className={`rn-detail-status-badge ${
-  percentage === null
-    ? "rn-detail-status-unavailable"
-    : passed
-      ? "rn-detail-status-passed"
-      : "rn-detail-status-failed"
-}`}
-```
-
-Replace its icon expression:
-
-```tsx
-{passed ? "✓" : "!"}
-```
-
-with:
-
-```tsx
-{percentage === null ? "i" : passed ? "✓" : "!"}
-```
-
-Replace its label expression:
-
-```tsx
-{passed ? "Assessment Passed" : "Not Passed"}
-```
-
-with:
-
-```tsx
-{percentage === null
-  ? "Score unavailable"
-  : passed
-    ? "Assessment Passed"
-    : "Not Passed"}
-```
-
-## 6. Update the sidebar summary
-
-Replace:
-
-```tsx
-<strong>{percentage}%</strong>
-```
-
-with:
-
-```tsx
-<strong>{formatAssessmentPercentage(percentage)}</strong>
-```
-
-Replace the final-status class expression:
-
-```tsx
-className={
-  passed
-    ? "rn-detail-summary-passed"
-    : "rn-detail-summary-failed"
-}
-```
-
-with:
-
-```tsx
-className={
-  percentage === null
-    ? "rn-detail-summary-unavailable"
-    : passed
-      ? "rn-detail-summary-passed"
-      : "rn-detail-summary-failed"
-}
-```
-
-Replace:
-
-```tsx
-{passed ? "Passed" : "Not passed"}
-```
-
-with:
-
-```tsx
-{percentage === null
-  ? "Unavailable"
-  : passed
-    ? "Passed"
-    : "Not passed"}
-```
-
-## 7. Use the shared duration formatter
-
-Find:
-
-```tsx
-{formatDuration(attempt.time_spent_seconds)}
-```
-
-Replace it with:
-
-```tsx
-{formatAssessmentDuration(attempt.time_spent_seconds)}
-```
-
-## 8. Add neutral styles for unavailable scores
-
-Inside the page's existing `<style>{` block`, add these three rules next to their matching existing rules:
-
-After `.rn-detail-banner-failed`:
-
-```css
-.rn-detail-banner-unavailable {
-  border-top: 3px solid #94a3b8;
-}
-```
-
-After `.rn-detail-status-failed`:
-
-```css
-.rn-detail-status-unavailable {
-  background: #eef2f6;
-  color: #475569;
-}
-```
-
-After `.rn-detail-summary-failed`:
-
-```css
-.rn-detail-summary-unavailable {
-  color: #475569;
-}
-```
-
-## 9. Commit
-
-Suggested commit message:
-
-`Normalize individual assessment result details`
-
-## 10. Verify after deployment
-
-After Vercel reports a successful production build:
-
-1. Sign in as a student and open a completed attempt from `/student/assessment/results`.
-2. For a legacy row where `score = 100` and points are `0/0`, the detail page must show `100%`, not `0%` or `Unavailable`.
-3. If `score` is missing and `earned_points = 7`, `total_points = 10`, it should show `70%`.
-4. If `score = 833`, it should show `Unavailable` / `Score unavailable`, not `833%`, `0%`, or `Not Passed`.
-5. A missing or zero duration should show `Not recorded`.
-6. Confirm another student's attempt remains inaccessible (the existing `student_id = user.id` filter must remain untouched).
-7. Confirm question review, explanations, answer options, points, retake links, and responsive layout still render.
-
-This change only affects display normalization. It does not modify stored assessment attempts or change grading rules.
+No screenshot-based browser testing or full application production build was performed as part of preparing this package.

@@ -1,25 +1,44 @@
-RUFFNECK LEARN — ASSESSMENT SCORE INTEGRITY
-Audit date: 2026-12-28
-Repository inspected: zaksz1991/ruffneck-lms, main branch
+RUFFNECK LEARN — VISUAL ACCESSIBILITY & CSS CONSISTENCY AUDIT
+Source audited: current GitHub main branch CSS and App Router layout
 
-LIVE SOURCE FINDINGS
-1. src/app/student/assessment/results/page.tsx contains its own calculatePercentage() function and returns 0 for missing/invalid score data.
-2. Its statistics include those fallback zeroes in the average and passing-rate denominator.
-3. Its card classifies every score below 70, including an unavailable zero fallback, as Not passed.
-4. src/app/student/assessment/results/[attemptId]/page.tsx duplicates the scoring and duration functions and also returns 0 for missing/invalid scores.
-5. The detail page treats every score below 70 as failed; there is no unavailable state.
-6. The two live result pages do not import a shared scoring utility. The earlier claim that an existing shared utility was already available was not supported by the current source and is corrected here.
+CONFIRMED FINDINGS
+1. globals.css uses --cyan-dim #0891b2 for normal anchors. Contrast is 3.52:1 on #f8fafc and 3.68:1 on white. This fails WCAG AA 4.5:1 for normal-sized text.
+2. globals.css uses #00b4d8 for header hover text on white. Contrast is 2.46:1.
+3. globals.css uses #8491a2 for 10px course-catalogue metadata on white. Contrast is 3.20:1.
+4. social-shell.css defines --rn-social-muted #64748b. It has 4.24:1 contrast on the #f0f2f5 certificate/social canvas and 4.38:1 on #f3f6f8; both fail the 4.5:1 normal-text criterion.
+5. Focus outlines are cyan or semi-transparent blue. The global cyan outline has 2.21:1 contrast against #edf3fa; this is below the 3:1 target for visual focus indicators.
+6. Root layout imports background-upgrade.css before social-shell.css. The later `body { background: var(--rn-social-bg) }` declaration in social-shell.css overrides the earlier canvas gradient declaration.
+7. Header CSS repeatedly forces Arial with !important while general content uses Inter-first stacks. Neither @import nor @font-face for Inter was found in globals.css; therefore Inter is not guaranteed to load.
+8. globals.css contains 28,987 lines and many appended overrides, including repeated header declarations and !important rules. This creates cascade complexity and makes visual regressions difficult to isolate.
+9. Current CSS has no `color-scheme` or `prefers-color-scheme` declaration. Native form-control rendering may vary with the user's browser/OS appearance preference.
 
-FILES DELIVERED
-- src/lib/assessment-results.ts: actual TypeScript implementation.
-- tests/assessment-results.test.ts: dependency-free regression assertions.
-- INTEGRATION-CHANGES.md: exact edits needed to connect both existing pages to the helper.
+CONTRAST CALCULATIONS (WCAG relative luminance formula)
+- #006b80 on #ffffff: 6.15:1 (AA pass)
+- #006b80 on #f8fafc: 5.88:1 (AA pass)
+- #006b80 on #f3f6f8: 5.67:1 (AA pass)
+- #005f73 on #ffffff: 7.28:1 (AA pass)
+- #005f73 on #edf3fa: 6.52:1 (AA pass)
+- #596579 on #ffffff: 5.90:1 (AA pass)
+- #596579 on #f3f6f8: 5.43:1 (AA pass)
 
-LOCAL VERIFICATION
-- TypeScript 5.8.3 strict compilation: PASS.
-- Node 22.16.0 regression run: PASS, 30 assertions.
-- Full Next.js production build: NOT RUN (repository checkout/build environment was not available).
-- GitHub integration: NOT APPLIED.
-- Vercel deployment: NOT VERIFIED.
+IMPLEMENTATION INCLUDED IN THIS PACKAGE
+- `src/app/visual-accessibility.css`: actual added stylesheet with semantic contrast tokens, consistent system font stack, corrected link/header hover colors, stronger focus indicators, improved muted/catalogue text, light native-control scheme and print/forced-colors handling.
+- `src/app/layout.tsx`: complete root layout replacement importing the new stylesheet last, after the existing global style layers.
+- Existing `globals.css`, page modules, route markup, lesson/assessment behavior and database schema are not replaced.
+- Dark course hero text and button classes retain their existing foreground/background treatments; dark hero focus receives a gold ring.
+- Monospace code elements/editors are explicitly protected from the sans-serif normalization.
 
-NO CLAIM IS MADE THAT THE EXISTING RESULT PAGES HAVE ALREADY BEEN UPDATED.
+LOCAL STATIC VALIDATION
+- TypeScript/JSX transpilation of layout.tsx: PASS.
+- PostCSS parser validation of visual-accessibility.css: PASS (32 top-level rules).
+- Stylesheet import in root layout: PASS.
+- Print, forced-colors and monospace safeguards: PASS.
+- WCAG contrast calculations for new semantic color pairs: PASS.
+
+NOT VERIFIED
+- Full Next.js production build.
+- Visual browser rendering or screenshots.
+- Cross-browser form-control appearance.
+- Keyboard focus traversal across all route types.
+- Mobile rendering on physical devices.
+- Accessibility certification.
