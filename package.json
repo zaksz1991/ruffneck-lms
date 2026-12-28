@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:lesson-security": "node --experimental-strip-types --test tests/lesson-content-sanitization.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
@@ -16,12 +17,14 @@
     "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "sanitize-html": "^2.19.0",
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/sanitize-html": "^2.16.2",
     "typescript": "^5.7.2"
   }
 }

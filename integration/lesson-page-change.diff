@@ -1,0 +1,15 @@
+diff --git a/src/app/learn/[courseSlug]/[lessonSlug]/page.tsx b/src/app/learn/[courseSlug]/[lessonSlug]/page.tsx
+--- a/src/app/learn/[courseSlug]/[lessonSlug]/page.tsx
++++ b/src/app/learn/[courseSlug]/[lessonSlug]/page.tsx
+@@
+ import { createClient } from "@/lib/supabase/server";
+ import { CompleteLessonButton } from "@/components/CompleteLessonButton";
++import { sanitizeLessonHtml } from "@/lib/security/sanitize-lesson-html";
+@@
+   const lessonContent = makeTablesResponsive(
+     removeDuplicateLeadingHeading(
+-      lesson.content_html,
++      sanitizeLessonHtml(lesson.content_html),
+       lesson.title
+     )
+   );
