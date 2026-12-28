@@ -1,46 +1,30 @@
-# RuffNeck Learn — Supabase confirmation redirect fallback fix
+# RuffNeck Learn auth callback build fix v2
 
-## Purpose
+## Exact correction
 
-This small fix handles the case where Supabase confirmation returns to the allowed RuffNeck Learn site root instead of the requested `/auth/callback` path. The homepage forwards a returned PKCE `code` to the existing callback route. The callback exchanges the code, sets the session cookies, and uses the signup metadata to send free-course leads to their intended course claim page.
+The Vercel build failed because TypeScript could not infer the type of the `cookies` parameter in the Supabase SSR `setAll` callback.
 
-It does not change the shared Supabase Site URL and does not change the RuffNeck Connect or Social Hub redirect entries.
+The corrected callback is:
 
-## Files in this overlay
+```ts
+setAll(cookies: CookieToSet[]) {
+  cookiesToSet.push(...cookies);
+}
+```
 
-- `src/app/page.tsx` — complete replacement based on the current homepage supplied by the project owner, retaining its lead magnet banner, hero, featured courses, and founder section. It adds root-level PKCE code forwarding.
-- `src/app/auth/callback/route.ts` — complete replacement for the callback route. It retains safe internal `next` handling and adds metadata-based free-course routing when `next` is absent.
+The file defines `CookieToSet` using Supabase's `CookieOptions` type. This patch preserves the existing callback behavior and only makes the callback parameter explicit.
 
-## Supabase Dashboard change
+## Install through GitHub
 
-In **Authentication → URL Configuration → Redirect URLs**, add this exact entry:
+1. Open `zaksz1991/ruffneck-lms` on GitHub.
+2. Open `src/app/auth/callback/route.ts` on the `main` branch.
+3. Choose **Edit this file**.
+4. Replace the entire file with the `route.ts` supplied in this ZIP.
+5. Commit with message: `Fix auth callback cookie typing`.
+6. Wait for Vercel to build that commit.
 
-`https://ruffneck-lms.vercel.app/`
-
-Keep the existing entry:
-
-`https://ruffneck-lms.vercel.app/auth/callback`
-
-Do not change the shared **Site URL**. Do not remove the RuffNeck Connect or RuffNeck Social Hub entries. The exact root entry allows a browser-origin fallback from RuffNeck Learn to remain on the Learn domain.
-
-## GitHub installation using the browser
-
-1. Open `github.com/zaksz1991/ruffneck-lms`.
-2. Open `src/app/page.tsx`, select Edit, replace the entire file with the supplied replacement, and commit.
-3. Open `src/app/auth/callback/route.ts`, select Edit, replace the entire file with the supplied replacement, and commit.
-4. Wait for the corresponding Vercel deployment to finish. Do not test against an older deployment.
-
-## Test
-
-1. In Supabase, add the exact root redirect URL above and save.
-2. Open `https://ruffneck-lms.vercel.app/free-course` in a normal browser window.
-3. Register a new test account with a different email address. Complete the signup from the Learn website, then open the confirmation email in the same browser profile where signup was started.
-4. After confirming, the expected route is:
-
-   `/auth/callback` → `/free-course/claim?course=ai-literacy` → `/courses/ai-literacy`
-
-5. Confirm that the user is signed in and has an active enrollment for `ai-literacy`.
+Do not replace `src/app/page.tsx` for this particular TypeScript error.
 
 ## Verification boundary
 
-This overlay has been reviewed for the intended redirect and cookie-setting logic. It has not been run through the complete RuffNeck Learn TypeScript/Next.js production build, deployed to Vercel, or tested against the live Supabase project. Supabase's browser-origin fallback is documented behavior; whether the current project returns a PKCE `code` to the root URL must be confirmed with the new test signup.
+This change addresses the exact implicit-`any` error reported at `setAll(cookies)`. The supplied file has not been run through the complete RuffNeck Learn production build or tested against the live Supabase project in this environment. Confirm that Vercel proceeds past type checking before retesting email confirmation.

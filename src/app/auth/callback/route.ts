@@ -59,7 +59,9 @@ export async function GET(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookies) {
+        // Explicit typing is required because this project's TypeScript
+        // configuration does not contextually infer the Supabase callback type.
+        setAll(cookies: CookieToSet[]) {
           cookiesToSet.push(...cookies);
         },
       },
@@ -78,9 +80,8 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // The email provider can fall back to the app root when it does not preserve
-  // emailRedirectTo. Use the signup metadata to route free-course leads to the
-  // intended claim page after the PKCE code has been exchanged.
+  // When Supabase falls back to the app root, use signup metadata to send
+  // free-course registrants to the correct claim page after session exchange.
   const leadMagnetPath = getLeadMagnetClaimPath(
     data.session?.user.user_metadata
   );
