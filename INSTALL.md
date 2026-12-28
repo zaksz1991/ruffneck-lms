@@ -1,35 +1,24 @@
-# RuffNeck Learn — Root and Student Dashboard Visual Foundation v4
+# RuffNeck Learn Header Visual Upgrade v1
 
-## Included full source files
+## Replace one file
 
-1. `src/app/layout.tsx` — complete root layout replacement.
-2. `src/app/visual-accessibility.css` — complete replacement for the previously created accessibility layer. It avoids broad `font-family: !important` rules on every descendant element.
-3. `src/app/student-dashboard-visual-overrides.css` — new stylesheet containing dashboard-only overrides. It deliberately uses higher-specificity scoped selectors to override the current `PAGE_STYLES` without rewriting the 1,476-line page or changing data logic.
+Replace the existing repository file:
 
-## Installation
+`src/components/Header.module.css`
 
-In GitHub repository `zaksz1991/ruffneck-lms` on `main`:
+with the supplied file at the same path in this package.
 
-- Replace `src/app/layout.tsx`.
-- Replace `src/app/visual-accessibility.css`.
-- Add `src/app/student-dashboard-visual-overrides.css`.
+Do not replace `Header.tsx`. Its existing navigation links, authentication checks, role-aware menu, mobile menu state and sign-out handling are preserved.
 
-No change to `src/app/student/dashboard/page.tsx` is needed for these CSS overrides; the root layout imports the new stylesheet after the other global styles.
+## What changes
 
-## What this addresses
-
-- Activates the shared accessibility stylesheet.
-- Adds Nigerian English document locale, title template, global description and social metadata.
-- Adds a keyboard skip link and main-content target.
-- Uses scoped typography and contrast rules rather than forcing fonts on every `div`, `span`, editor or icon.
-- Improves header navigation and dropdown text sizes/contrast.
-- Fixes the dashboard's 10px/11px supporting text, weak muted colours, button size and low-contrast translucent focus ring.
-- Preserves the existing dashboard route logic, Supabase queries, JSX structure, course cards and progress calculations.
-
-## Commit
-
-`Apply global visual foundation and improve student dashboard readability`
+- Raises small navigation and supporting-text sizes.
+- Darkens dropdown and mobile section labels to improve contrast.
+- Strengthens keyboard focus indicators and adds focus styling to previously omitted interactive controls.
+- Standardises 44px touch targets for mobile navigation controls.
+- Improves the responsive dropdown width on narrow viewports.
+- Preserves the existing brand palette, layout, breakpoints, navigation class names and reduced-motion handling.
 
 ## Verification boundary
 
-Static source checks and contrast calculations were run on the values in this package. A full Next.js build, actual browser rendering, mobile screenshot comparison, keyboard/assistive-technology test and WCAG conformance audit have NOT been run. Do not describe the site as WCAG-certified on the strength of this package alone.
+This is a complete replacement CSS Module, not a patch snippet. CSS parsing and a full Next.js build must still be run in the repository before deployment. Browser testing at 320px, 375px, 768px, 1024px and desktop widths is still required.
