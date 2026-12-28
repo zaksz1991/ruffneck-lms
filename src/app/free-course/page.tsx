@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { isCourseFree } from "@/lib/courses/is-course-free";
 import FreeCourseOptIn from "./FreeCourseOptIn";
 import styles from "./free-course.module.css";
 
@@ -17,11 +16,50 @@ type FreeCourse = {
   learning_outcomes: string[] | null;
 };
 
+const PAGE_URL = "https://ruffneck-lms.vercel.app/free-course";
+const SHARE_IMAGE =
+  "https://ruffneck-lms.vercel.app/brand/ruffneck-learn-banner.png";
+const PAGE_TITLE = "Free AI Literacy Course & Certificate | RuffNeck Learn";
+const PAGE_DESCRIPTION =
+  "Get free access to practical AI literacy training for Nigerian professionals. Learn at your own pace and earn a RuffNeck Learn certificate when you meet the course requirements.";
+
 export const metadata: Metadata = {
-  title: "Get a Free Course + Certificate | RuffNeck Learn",
-  description:
-    "Create your RuffNeck Learn account, access a free practical course, and earn a certificate when you meet the course completion requirements.",
-  robots: { index: true, follow: true },
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  alternates: {
+    canonical: PAGE_URL,
+  },
+  openGraph: {
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+    siteName: "RuffNeck Learn",
+    locale: "en_NG",
+    type: "website",
+    images: [
+      {
+        url: SHARE_IMAGE,
+        width: 1200,
+        height: 675,
+        alt: "RuffNeck Learn — practical AI and digital skills training",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    images: [SHARE_IMAGE],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+    },
+  },
 };
 
 export default async function FreeCoursePage({
@@ -44,7 +82,9 @@ export default async function FreeCoursePage({
     throw new Error("Unable to load the free course offer.");
   }
 
-  const freeCourses = ((data ?? []) as FreeCourse[]).filter(isCourseFree);
+  const freeCourses = ((data ?? []) as FreeCourse[]).filter(
+    (course) => course.is_free === true || Number(course.price_ngn ?? 0) <= 0
+  );
 
   if (freeCourses.length === 0) {
     return (

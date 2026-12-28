@@ -1,40 +1,55 @@
-# RuffNeck Learn — Privacy and Course Terms Upgrade v1
+# RuffNeck Learn — Free Course SEO & Social Preview Upgrade v1
 
-## Purpose
+## Scope
 
-The current free-course signup form links its required privacy/terms statement to the RuffNeck Entertainment homepage rather than to a readable privacy notice or course-terms page. This package adds dedicated RuffNeck Learn pages and updates the signup form to link to them.
+This package updates only the metadata for the existing `/free-course` page. It adds:
 
-## Files
+- A canonical URL to consolidate query-string variants of the offer page.
+- Open Graph metadata for link previews on Facebook, LinkedIn, WhatsApp and other Open Graph consumers.
+- A large-image Twitter/X card.
+- A large-image preview directive for Googlebot.
+- Explicit absolute image and page URLs so metadata does not depend on a `metadataBase` setting in the root layout.
 
-Add:
-- `src/app/legal.module.css`
-- `src/app/privacy/page.tsx`
-- `src/app/terms/page.tsx`
+The visible page content and registration flow are retained.
 
-Replace:
-- `src/app/free-course/FreeCourseOptIn.tsx`
+## File replacement
 
-## GitHub installation
+Replace this file in `zaksz1991/ruffneck-lms`:
 
-1. Open `zaksz1991/ruffneck-lms` on GitHub.
-2. Add the three new files at the exact paths above.
-3. Replace the existing `src/app/free-course/FreeCourseOptIn.tsx` with the supplied version.
-4. Commit the changes with: `Add RuffNeck Learn privacy notice and course terms`.
-5. Confirm Vercel completes the production deployment.
+`src/app/free-course/page.tsx`
 
-## Routes after deployment
+Use the complete replacement file from this ZIP.
 
-- `https://ruffneck-lms.vercel.app/privacy`
-- `https://ruffneck-lms.vercel.app/terms`
+Commit message:
 
-## Important review before production
+`Improve free course SEO and social sharing metadata`
 
-This is a transparent operational draft based on the data and services visible in the current application code. It is not a legal opinion or a certification of compliance with the Nigeria Data Protection Act or any other law. Before treating it as the company's final policy, verify that the listed contact email is monitored, confirm the actual retention/deletion procedure, and have the business owner/legal reviewer approve the wording. Do not describe this package as legal compliance certification.
+## Image requirement
 
-## Scope and exclusions
+The metadata references the same banner asset already used by the homepage:
 
-- No database migration is included.
-- No new package dependency is required.
-- No authentication redirect logic is changed.
-- The free-course claim/pricing eligibility logic is not changed by this package.
-- Existing optional marketing consent remains optional and unchecked by default.
+`public/brand/ruffneck-learn-banner.png`
+
+The deployed file must remain available at:
+
+`https://ruffneck-lms.vercel.app/brand/ruffneck-learn-banner.png`
+
+The declared image dimensions are 1200 × 675 based on the homepage Image component dimensions. Verify the actual asset dimensions before relying on platform cropping behavior.
+
+## No configuration changes
+
+- No database migration.
+- No environment variables.
+- No new dependencies.
+- No Supabase setting changes.
+- No changes to authentication or enrollment.
+
+## Verification after deployment
+
+1. Confirm the Vercel production build is `Ready`.
+2. Open `/free-course` and confirm the page content and sign-up form still render.
+3. Inspect the page source for `rel="canonical"`, `property="og:title"`, `property="og:image"`, and `name="twitter:card"`.
+4. Confirm the `og:image` URL returns the RuffNeck Learn banner.
+5. Use a social preview validator to test the deployed URL. Preview caches may need to be refreshed after deployment.
+
+This package does not claim search ranking gains or actual social preview validation before deployment.

@@ -1,21 +1,34 @@
-RUFFNECK LEARN — PRIVACY AND COURSE TERMS UPGRADE v1
+RUFFNECK LEARN — FREE COURSE SEO & SOCIAL PREVIEW UPGRADE v1
 
-SOURCE FINDING
-The current `src/app/free-course/FreeCourseOptIn.tsx` links the required privacy/terms text to `https://ruffneck-entertainment.vercel.app/`, which is the company homepage, not a dedicated privacy or course-terms document. It also tells users they can unsubscribe at any time without naming a withdrawal route in the form.
+Source reviewed:
+- src/app/free-course/page.tsx on GitHub main
+- src/app/layout.tsx on GitHub main
 
-CHANGES PREPARED
-PASS — Dedicated `/privacy` page added.
-PASS — Dedicated `/terms` page added.
-PASS — Signup form links directly to the two internal pages.
-PASS — The required acknowledgement remains separate from optional marketing consent.
-PASS — Marketing consent remains unchecked by default.
-PASS — Signup metadata records terms version and privacy notice version.
-PASS — Privacy notice describes the observed collection purposes and the visible Supabase/Vercel service use without claiming legal certification.
-PASS — Responsive, scoped CSS added.
+Findings:
+- The free-course page had title, description and robots metadata.
+- It did not define a canonical URL.
+- It did not define Open Graph metadata.
+- It did not define Twitter/X card metadata.
+- The root layout did not define metadataBase, so this update uses absolute URLs.
+- The homepage already references /brand/ruffneck-learn-banner.png; the free-course preview uses that existing asset.
 
-NOT RUN / NOT VERIFIED
-NOT RUN — Full Next.js production build.
-NOT RUN — Browser accessibility and mobile testing.
-NOT RUN — Live deployed page review.
-NOT VERIFIED — Actual data retention/deletion workflow and whether the contact email is staffed.
-NOT VERIFIED — Legal sufficiency or regulatory compliance; obtain appropriate review before publication.
+Changes:
+- Adds canonical URL for /free-course.
+- Adds Open Graph title, description, URL, site name, locale, type and image.
+- Adds Twitter summary_large_image metadata.
+- Adds googleBot max-image-preview: large.
+- Preserves the current free-course page flow and form component.
+
+Static checks:
+- Metadata fields and absolute URLs inspected: PASS.
+- Existing form component invocation retained: PASS.
+- Existing query parameter course selection retained: PASS.
+- Existing visible page sections retained: PASS.
+- New dependencies: NONE.
+- Database migrations: NONE.
+- Full Next.js build: NOT RUN.
+- Browser/live deployment: NOT TESTED.
+- Actual social preview fetch/crawl: NOT TESTED.
+
+Important separate outstanding finding:
+The current GitHub main branch still uses `course.is_free === true || Number(course.price_ngn ?? 0) <= 0` in the free-course landing page and claim page. The prior free-course pricing-hardening package has not been reflected in the source inspected. This package does not fix that eligibility issue.
