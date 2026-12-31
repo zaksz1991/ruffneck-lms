@@ -1,13 +1,9 @@
-RUFFNECK LEARN — LESSON PLAYER & LEARNING EXPERIENCE UPGRADE v1
+RUFFNECK LEARN — PRODUCTION EMAIL DELIVERY PACKAGE v1
 
-This package contains actual application source code:
-- A video URL parser and provider allowlist.
-- A client-side embedded video player.
-- A responsive player stylesheet.
-- A lesson-route layout wrapper.
-- A scoped lesson-experience CSS module.
-- Regression tests and a small integration diff for the existing lesson page.
+Contents:
+- Six branded Supabase Auth HTML templates.
+- A GUI-focused setup guide for verifying a sending domain, connecting Resend SMTP, configuring Supabase Auth, installing templates, and testing the complete student journey.
 
-Start with INSTALL.md. Do not replace the large lesson page. Apply only the two documented edits to connect LessonVideoPlayer.
+This package does not contain SMTP credentials and does not change the live Supabase project. A domain you control, verified DNS records and a Resend API key are required before public external email delivery can work.
 
-The package is not deployed. Full Next.js build and real-browser testing remain outstanding.
+Start with docs/SETUP-GUIDE.md.
