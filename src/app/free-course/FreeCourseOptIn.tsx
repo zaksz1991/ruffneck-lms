@@ -1,6 +1,7 @@
 "use client";
 
-import { type FormEvent, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./free-course.module.css";
@@ -10,7 +11,9 @@ type Props = {
   courseTitle: string;
 };
 
-const TERMS_VERSION = "ruffneck-learn-free-course-2026-12-v2";
+const TERMS_VERSION = "ruffneck-learn-free-course-2026-12-v1";
+const RESEND_COOLDOWN_SECONDS = 60;
+
 export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
@@ -20,22 +23,51 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [confirmationPending, setConfirmationPending] = useState(false);
+  const [confirmationEmail, setConfirmationEmail] = useState("");
+  const [resendMessage, setResendMessage] = useState("");
+  const [resendError, setResendError] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
   const claimPath = useMemo(
     () => `/free-course/claim?course=${encodeURIComponent(courseSlug)}`,
     [courseSlug]
   );
 
+  const loginPath = useMemo(
+    () => `/login?next=${encodeURIComponent(claimPath)}`,
+    [claimPath]
+  );
+
+  const emailRedirectTo = useMemo(() => {
+    if (typeof window === "undefined") return "";
+    return `${window.location.origin}/auth/callback?next=${encodeURIComponent(claimPath)}`;
+  }, [claimPath]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setTimeout(
+      () => setResendCooldown((seconds) => Math.max(0, seconds - 1)),
+      1000
+    );
+    return () => window.clearTimeout(timer);
+  }, [resendCooldown]);
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setNotice("");
+    setResendError("");
+    setResendMessage("");
 
     const cleanName = fullName.trim().replace(/\s+/g, " ");
     const cleanEmail = email.trim().toLowerCase();
+
     if (cleanName.length < 2 || cleanName.length > 120) {
-      setError("Enter your full name (2–120 characters). ");
+      setError("Enter your full name (2–120 characters).");
       return;
     }
     if (password.length < 8) {
@@ -43,15 +75,16 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
       return;
     }
     if (!termsAccepted) {
-      setError("Accept the course terms and acknowledge the privacy notice to continue.");
+      setError("Accept the course access terms and privacy notice to continue.");
       return;
     }
 
     setSubmitting(true);
+
     try {
       const supabase = createClient();
       const now = new Date().toISOString();
-      const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(claimPath)}`;
+
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
@@ -65,7 +98,6 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
             terms_accepted: true,
             terms_accepted_at: now,
             terms_version: TERMS_VERSION,
-            privacy_notice_version: "ruffneck-learn-privacy-2026-12-v1",
             marketing_consent: marketingConsent,
             marketing_consent_at: marketingConsent ? now : null,
             marketing_consent_source: marketingConsent ? "free_course_opt_in" : null,
@@ -73,6 +105,7 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
           emailRedirectTo,
         },
       });
+
       if (signUpError) {
         setError(signUpError.message);
         return;
@@ -83,9 +116,17 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
         router.refresh();
         return;
       }
+
+      // No session means the learner is not enrolled yet. Supabase may also
+      // return an empty identities array for an address that already exists.
+      // In either case, offer resend and sign-in rather than implying delivery.
+      setConfirmationEmail(cleanEmail);
+      setConfirmationPending(true);
       setPassword("");
       setNotice(
-        "Registration received. Check your email and confirm your address. Your free enrollment will activate when you open the confirmation link. If you already have a RuffNeck Learn account, use the sign-in link above the form."
+        data.user?.identities?.length === 0
+          ? "An account may already be registered with this email address. Sign in to continue, or request a new confirmation message if the account is still unconfirmed."
+          : "Your account request was accepted. Email delivery has not been verified. Your free-course enrolment will activate after you confirm your email and sign in."
       );
     } catch (cause: unknown) {
       setError(
@@ -96,6 +137,97 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleResendConfirmation() {
+    const cleanEmail = confirmationEmail.trim().toLowerCase();
+    if (!cleanEmail || resending || resendCooldown > 0) return;
+
+    setResendError("");
+    setResendMessage("");
+    setResending(true);
+
+    try {
+      const supabase = createClient();
+      const { error: resendErrorResult } = await supabase.auth.resend({
+        type: "signup",
+        email: cleanEmail,
+        options: { emailRedirectTo },
+      });
+
+      if (resendErrorResult) {
+        setResendError(resendErrorResult.message);
+        return;
+      }
+
+      setResendMessage(
+        "Supabase accepted the resend request. This does not confirm inbox delivery. Check your inbox and spam folder. If nothing arrives, the project's SMTP delivery settings need to be checked."
+      );
+      setResendCooldown(RESEND_COOLDOWN_SECONDS);
+    } catch (cause: unknown) {
+      setResendError(
+        cause instanceof Error
+          ? cause.message
+          : "The confirmation request could not be submitted. Try again later."
+      );
+    } finally {
+      setResending(false);
+    }
+  }
+
+  if (confirmationPending) {
+    return (
+      <section className={styles.confirmationPanel} aria-labelledby="confirmation-title">
+        <div className={styles.confirmationIcon} aria-hidden="true">@</div>
+        <span className={styles.confirmationEyebrow}>ACCOUNT SETUP · EMAIL CONFIRMATION</span>
+        <h3 id="confirmation-title">Your next step is to confirm your email</h3>
+        <p className={styles.confirmationLead}>
+          Registration was submitted for <strong>{confirmationEmail}</strong>.
+        </p>
+        <p className={styles.confirmationCopy}>
+          Your course has not been activated yet, so it will not appear in My Learning until your email is confirmed and you sign in. We cannot confirm that an email reached your inbox.
+        </p>
+
+        {notice ? <p className={styles.notice} role="status">{notice}</p> : null}
+        {resendError ? <p className={styles.error} role="alert">{resendError}</p> : null}
+        {resendMessage ? <p className={styles.notice} role="status">{resendMessage}</p> : null}
+
+        <button
+          className={styles.submit}
+          type="button"
+          onClick={handleResendConfirmation}
+          disabled={resending || resendCooldown > 0}
+        >
+          {resending
+            ? "Requesting confirmation…"
+            : resendCooldown > 0
+              ? `Resend available in ${resendCooldown}s`
+              : "Resend confirmation email"}
+          <span aria-hidden="true">↻</span>
+        </button>
+
+        <Link href={loginPath} className={styles.confirmationLogin}>
+          Already confirmed or already have an account? <strong>Sign in to access your course</strong>
+        </Link>
+        <button
+          type="button"
+          className={styles.changeEmail}
+          onClick={() => {
+            setConfirmationPending(false);
+            setEmail(confirmationEmail);
+            setPassword("");
+            setNotice("");
+            setResendError("");
+            setResendMessage("");
+          }}
+        >
+          Change email address or correct a registration detail
+        </button>
+        <p className={styles.confirmationHelp}>
+          Still not receiving messages? Contact <a href="mailto:ruffneckhassan@gmail.com">RuffNeck Learn support</a>. Do not submit another registration with a different email address.
+        </p>
+      </section>
+    );
   }
 
   return (
@@ -115,6 +247,7 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
           disabled={submitting}
         />
       </div>
+
       <div className={styles.field}>
         <label htmlFor="free-course-email">Email address <span>*</span></label>
         <input
@@ -130,6 +263,7 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
           disabled={submitting}
         />
       </div>
+
       <div className={styles.field}>
         <div className={styles.passwordLabel}>
           <label htmlFor="free-course-password">Create a password <span>*</span></label>
@@ -157,6 +291,7 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
         />
         <small className={styles.hint}>This password secures your RuffNeck Learn account.</small>
       </div>
+
       <label className={styles.checkboxRow}>
         <input
           type="checkbox"
@@ -166,10 +301,14 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
           required
         />
         <span>
-          I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Course Terms</a> and acknowledge the <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Notice</a>. RuffNeck Learn will use my name and email to create my account and provide course access, account support, learning updates and certificate-related messages.
+          I agree that RuffNeck Learn may create my learner account and use my
+          name and email to provide course access, account support, learning
+          updates and certificate-related messages. I have read the
+          <a href="https://ruffneck-entertainment.vercel.app/" target="_blank" rel="noreferrer"> RuffNeck privacy and terms information</a>.
           <strong> Required.</strong>
         </span>
       </label>
+
       <label className={styles.checkboxRow}>
         <input
           type="checkbox"
@@ -179,11 +318,11 @@ export default function FreeCourseOptIn({ courseSlug, courseTitle }: Props) {
         />
         <span>
           Send me occasional RuffNeck learning resources, product news and
-          offers by email. I can withdraw this permission at any time using
-          the contact details in the Privacy Notice.
+          offers by email. I can unsubscribe at any time.
           <strong> Optional.</strong>
         </span>
       </label>
+
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
       {notice ? <p className={styles.notice} role="status">{notice}</p> : null}
 

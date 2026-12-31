@@ -1,0 +1,27 @@
+RUFFNECK LEARN — REGISTRATION-TO-LEARNING REVISION
+
+SOURCE CHANGES
+- Pending-confirmation state replaces the previous ambiguous success notice.
+- The page states that email delivery is unverified and course enrolment is not yet active.
+- A resend confirmation action uses Supabase Auth's signup resend API with the same claim callback destination.
+- A 60-second client cooldown is applied after an accepted resend request.
+- The page provides a sign-in continuation link for existing/already-confirmed users.
+- Successful free-course claim now redirects to /student/dashboard.
+- Responsive, scoped CSS added for the pending-confirmation panel.
+- Existing legal and marketing consent separation preserved.
+
+STATIC REVIEW
+- Resend call uses the documented Supabase JS Auth API signature.
+- The no-session path does not claim actual delivery.
+- The pending path does not claim enrolment has occurred.
+- The post-confirmation claim continues to verify user, published course, and free-course eligibility before server-side activation.
+- Existing enrolments are not duplicated by the current claim path's existing-row check and unique constraint handling.
+
+NOT RUN / NOT VERIFIED
+- Full repository TypeScript check or Next.js production build (full repository/package files unavailable).
+- Live Supabase SMTP provider configuration or delivery.
+- Production Auth callback allow-list and confirmation template.
+- Production Supabase migration execution for the separate free_course_leads table.
+- Live authenticated browser test, dashboard progress change test, or redeployment.
+
+This package contains complete replacement source for the affected FreeCourseOptIn.tsx and claim/page.tsx files, the complete CSS module for the free-course page, and operational documentation. It is not a complete RuffNeck Learn repository or a deployed release.

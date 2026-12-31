@@ -1,7 +1,6 @@
 import { redirect, notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isCourseFree } from "@/lib/courses/is-course-free";
 
 type CourseRow = {
   id: string;
@@ -18,19 +17,16 @@ export default async function ClaimFreeCoursePage({
 }) {
   const query = await searchParams;
   const courseSlug = (query.course || "").trim();
+
   if (!courseSlug || courseSlug.length > 120) {
     notFound();
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect(
-      `/login?next=${encodeURIComponent(`/free-course/claim?course=${courseSlug}`)}`
-    );
+    redirect(`/login?next=${encodeURIComponent(`/free-course/claim?course=${courseSlug}`)}`);
   }
 
   const { data: courseData, error: courseError } = await supabase
@@ -48,8 +44,8 @@ export default async function ClaimFreeCoursePage({
   const course = courseData as CourseRow | null;
   if (!course) notFound();
 
-  // Fail closed: NULL price alone does not make a course free.
-  if (!isCourseFree(course)) {
+  const isFree = course.is_free === true || Number(course.price_ngn ?? 0) <= 0;
+  if (!isFree) {
     redirect(`/courses/${course.slug}`);
   }
 
@@ -64,10 +60,7 @@ export default async function ClaimFreeCoursePage({
     throw new Error("Unable to verify your learner account.");
   }
 
-  if (
-    profile?.role &&
-    !["student", "admin", "instructor"].includes(profile.role)
-  ) {
+  if (profile?.role && !["student", "admin", "instructor"].includes(profile.role)) {
     redirect("/courses");
   }
 
@@ -84,11 +77,8 @@ export default async function ClaimFreeCoursePage({
     throw new Error("Unable to check your existing enrollment.");
   }
 
-  if (
-    existing?.enrollment_status === "active" ||
-    existing?.enrollment_status === "completed"
-  ) {
-    redirect(`/courses/${course.slug}?free_course_access=ready`);
+  if (existing?.enrollment_status === "active" || existing?.enrollment_status === "completed") {
+    redirect("/student/dashboard");
   }
 
   if (existing) {
@@ -99,26 +89,24 @@ export default async function ClaimFreeCoursePage({
 
     if (updateError) {
       console.error("Free course enrollment activation failed:", updateError);
-      throw new Error(
-        "Your account is ready, but free course access could not be activated."
-      );
+      throw new Error("Your account is ready, but free course access could not be activated.");
     }
   } else {
-    const { error: insertError } = await admin.from("enrollments").insert({
-      student_id: user.id,
-      course_id: course.id,
-      enrollment_status: "active",
-      payment_status: "free",
-      enrolled_at: new Date().toISOString(),
-    });
+    const { error: insertError } = await admin
+      .from("enrollments")
+      .insert({
+        student_id: user.id,
+        course_id: course.id,
+        enrollment_status: "active",
+        payment_status: "free",
+        enrolled_at: new Date().toISOString(),
+      });
 
     if (insertError && insertError.code !== "23505") {
       console.error("Free course enrollment creation failed:", insertError);
-      throw new Error(
-        "Your account is ready, but free course access could not be activated."
-      );
+      throw new Error("Your account is ready, but free course access could not be activated.");
     }
   }
 
-  redirect(`/courses/${course.slug}?free_course_access=ready`);
+  redirect("/student/dashboard");
 }

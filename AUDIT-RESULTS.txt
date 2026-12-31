@@ -1,37 +1,28 @@
-RUFFNECK LEARN — LESSON HTML SANITISATION v1
+RUFFNECK LEARN — REGISTRATION-TO-LEARNING REVISION
 
-Repository source inspected:
-- src/app/learn/[courseSlug]/[lessonSlug]/page.tsx (main branch)
-- package.json
-- tsconfig.json
+SOURCE CHANGES
+- Pending-confirmation state replaces the previous ambiguous success notice.
+- The page states that email delivery is unverified and course enrolment is not yet active.
+- A resend confirmation action uses Supabase Auth's signup resend API with the same claim callback destination.
+- A 60-second client cooldown is applied after an accepted resend request.
+- The page provides a sign-in continuation link for existing/already-confirmed users.
+- Learners can return to the form to correct a mistyped email address or registration detail.
+- Successful free-course claim now redirects to /student/dashboard.
+- Responsive, scoped CSS added for the pending-confirmation panel.
+- Existing legal and marketing consent separation preserved.
 
-CONFIRMED:
-- Lesson content is fetched from public.lessons.content_html.
-- The page renders lesson HTML using dangerouslySetInnerHTML.
-- Existing transformations remove a duplicate heading and wrap tables.
-- The existing package manifest does not list sanitize-html.
-- The page is an async Server Component; sanitisation is placed in this server-side path.
+STATIC REVIEW
+- Resend call uses the documented Supabase JS Auth API signature.
+- The no-session path does not claim actual delivery.
+- The pending path does not claim enrolment has occurred.
+- The post-confirmation claim continues to verify user, published course, and free-course eligibility before server-side activation.
+- Existing enrolments are not duplicated by the current claim path's existing-row check and unique constraint handling.
 
-IMPLEMENTATION INCLUDED:
-- Explicit HTML tag allowlist.
-- Explicit attribute allowlist.
-- Dangerous scripts, stylesheets, SVG, forms, objects and unknown tags excluded.
-- Event-handler attributes excluded.
-- HTTP/HTTPS/mailto/tel link schemes only; protocol-relative URLs disabled.
-- iframe sources limited to HTTPS YouTube, YouTube-nocookie and Vimeo player hostnames.
-- Inline CSS restricted to text alignment, font weight/style, text decoration and bounded image sizing.
-- nestingLimit set to 12.
-- Regression tests supplied for common XSS payload classes and safe learning markup.
+NOT RUN / NOT VERIFIED
+- Full repository TypeScript check or Next.js production build (full repository/package files unavailable).
+- Live Supabase SMTP provider configuration or delivery.
+- Production Auth callback allow-list and confirmation template.
+- Production Supabase migration execution for the separate free_course_leads table.
+- Live authenticated browser test, dashboard progress change test, or redeployment.
 
-VALIDATION PERFORMED HERE:
-- Source integration location verified against live GitHub source.
-- TypeScript syntax transpilation: to be run after dependency installation.
-- Automated sanitizer tests: not run because sanitize-html is not installed in this environment.
-- Full Next.js build: not run.
-- Browser/XSS testing against deployed site: not run.
-
-IMPORTANT LIMITATIONS:
-- This is read-path sanitisation for the known student lesson renderer.
-- Other dangerouslySetInnerHTML consumers and admin write paths have not yet been fully enumerated.
-- No database records are modified.
-- No GitHub commit or Vercel deployment has been performed.
+This package contains complete replacement source for the affected FreeCourseOptIn.tsx and claim/page.tsx files, the complete CSS module for the free-course page, and operational documentation. It is not a complete RuffNeck Learn repository or a deployed release.

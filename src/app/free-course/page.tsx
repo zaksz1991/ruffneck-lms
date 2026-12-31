@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import FreeCourseOptIn from "./FreeCourseOptIn";
 import styles from "./free-course.module.css";
@@ -16,50 +17,11 @@ type FreeCourse = {
   learning_outcomes: string[] | null;
 };
 
-const PAGE_URL = "https://ruffneck-lms.vercel.app/free-course";
-const SHARE_IMAGE =
-  "https://ruffneck-lms.vercel.app/brand/ruffneck-learn-banner.png";
-const PAGE_TITLE = "Free AI Literacy Course & Certificate | RuffNeck Learn";
-const PAGE_DESCRIPTION =
-  "Get free access to practical AI literacy training for Nigerian professionals. Learn at your own pace and earn a RuffNeck Learn certificate when you meet the course requirements.";
-
 export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESCRIPTION,
-  alternates: {
-    canonical: PAGE_URL,
-  },
-  openGraph: {
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    url: PAGE_URL,
-    siteName: "RuffNeck Learn",
-    locale: "en_NG",
-    type: "website",
-    images: [
-      {
-        url: SHARE_IMAGE,
-        width: 1200,
-        height: 675,
-        alt: "RuffNeck Learn — practical AI and digital skills training",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    images: [SHARE_IMAGE],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-    },
-  },
+  title: "Get a Free Course + Certificate | RuffNeck Learn",
+  description:
+    "Create your RuffNeck Learn account, access a free practical course, and earn a certificate when you meet the course completion requirements.",
+  robots: { index: true, follow: true },
 };
 
 export default async function FreeCoursePage({
@@ -69,6 +31,7 @@ export default async function FreeCoursePage({
 }) {
   const query = await searchParams;
   const supabase = await createClient();
+
   const { data, error } = await supabase
     .from("courses")
     .select(
@@ -117,10 +80,7 @@ export default async function FreeCoursePage({
     freeCourses[0];
 
   const outcomes = (featuredCourse.learning_outcomes ?? [])
-    .filter(
-      (item): item is string =>
-        typeof item === "string" && item.trim().length > 0
-    )
+    .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
     .slice(0, 4);
 
   return (
@@ -159,42 +119,16 @@ export default async function FreeCoursePage({
           </p>
 
           <div className={styles.valueList}>
-            <div>
-              <span>01</span>
-              <p>
-                <strong>Practical learning</strong>
-                <small>Structured lessons focused on skills you can apply.</small>
-              </p>
-            </div>
-            <div>
-              <span>02</span>
-              <p>
-                <strong>Track your progress</strong>
-                <small>
-                  Your learning activity and course progress stay in your
-                  account.
-                </small>
-              </p>
-            </div>
-            <div>
-              <span>03</span>
-              <p>
-                <strong>Certificate eligibility</strong>
-                <small>
-                  Complete all required lessons, pass the assessment and meet
-                  any course-specific capstone requirement.
-                </small>
-              </p>
-            </div>
+            <div><span>01</span><p><strong>Practical learning</strong><small>Structured lessons focused on skills you can apply.</small></p></div>
+            <div><span>02</span><p><strong>Track your progress</strong><small>Your learning activity and course progress stay in your account.</small></p></div>
+            <div><span>03</span><p><strong>Certificate eligibility</strong><small>Complete all required lessons, pass the assessment and meet any course-specific capstone requirement.</small></p></div>
           </div>
 
           {outcomes.length > 0 ? (
             <div className={styles.outcomes}>
               <p>YOU WILL WORK TOWARDS</p>
               <ul>
-                {outcomes.map((outcome) => (
-                  <li key={outcome}>{outcome}</li>
-                ))}
+                {outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
               </ul>
             </div>
           ) : null}
@@ -210,10 +144,7 @@ export default async function FreeCoursePage({
           <div className={styles.formIntro}>
             <span className={styles.formStep}>START HERE · 2 MINUTES</span>
             <h2>Get your free course access</h2>
-            <p>
-              Enter your details to create your learner account and reserve
-              your free place.
-            </p>
+            <p>Enter your details to create your learner account and reserve your free place.</p>
           </div>
           <FreeCourseOptIn
             courseSlug={featuredCourse.slug}
@@ -231,10 +162,7 @@ export default async function FreeCoursePage({
         <div>
           <span>01</span>
           <h3>Create your account</h3>
-          <p>
-            Provide your name, email and a password. Confirm your email address
-            if prompted.
-          </p>
+          <p>Provide your name, email and a password. Confirm your email address if prompted.</p>
         </div>
         <div>
           <span>02</span>
@@ -244,18 +172,12 @@ export default async function FreeCoursePage({
         <div>
           <span>03</span>
           <h3>Meet the requirements</h3>
-          <p>
-            Complete the published lessons, pass the assessment and finish any
-            required capstone.
-          </p>
+          <p>Complete the published lessons, pass the assessment and finish any required capstone.</p>
         </div>
         <div>
           <span>04</span>
           <h3>Earn your certificate</h3>
-          <p>
-            Your certificate becomes available when the course&apos;s eligibility
-            rules are satisfied.
-          </p>
+          <p>Your certificate becomes available when the course's eligibility rules are satisfied.</p>
         </div>
       </section>
 
