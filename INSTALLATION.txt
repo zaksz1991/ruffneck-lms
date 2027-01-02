@@ -1,0 +1,26 @@
+RUFFNECK LEARN — COURSES PAGE UPDATE
+
+Target repository: zaksz1991/ruffneck-lms
+Branch: main
+
+Files in this package:
+- src/app/courses/page.tsx (replace existing file)
+- src/app/courses/courses-page.module.css (add new file)
+
+What changed:
+- Moves the published free AI Literacy course into a featured block above the paid course catalogue.
+- Replaces the weak generic hero summary with stronger learner-outcome messaging.
+- Makes every course action a high-contrast navy button with white text and a gold arrow.
+- Adds a responsive, locally scoped CSS module so course-page styling does not depend on the existing global class cascade.
+- Preserves the existing Supabase course query, published-course filter, and course detail URLs.
+
+No database schema, payment, enrolment, or certificate logic is changed.
+
+Installation through GitHub web UI:
+1. Open the zaksz1991/ruffneck-lms repository on GitHub.
+2. Replace src/app/courses/page.tsx with the supplied file.
+3. Create src/app/courses/courses-page.module.css and paste the supplied stylesheet.
+4. Commit both files to main. Vercel should deploy from the connected main branch.
+
+Verification limits:
+This package was generated from the public main-branch source inspected on 2 January 2027. It has not been deployed. Confirm the build in Vercel after committing.
