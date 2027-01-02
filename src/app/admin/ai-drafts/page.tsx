@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import styles from "./ai-drafts.module.css";
 
 type DraftStatus =
   | "draft"
@@ -28,9 +29,9 @@ type Draft = {
 
 const OUTPUT_LABELS: Record<string, string> = {
   lesson: "Lesson",
-  study_guide: "Study Guide",
-  lesson_plan: "Lesson Plan",
-  revision_notes: "Revision Notes",
+  study_guide: "Study guide",
+  lesson_plan: "Lesson plan",
+  revision_notes: "Revision notes",
   quiz: "Quiz",
   flashcards: "Flashcards",
 };
@@ -61,15 +62,10 @@ const STATUS_LABELS: Record<DraftStatus, string> = {
 };
 
 function formatDateTime(value: string | null): string {
-  if (!value) {
-    return "Not available";
-  }
+  if (!value) return "Not available";
 
   const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "Not available";
-  }
+  if (Number.isNaN(date.getTime())) return "Not available";
 
   return new Intl.DateTimeFormat("en-GB", {
     dateStyle: "long",
@@ -78,24 +74,23 @@ function formatDateTime(value: string | null): string {
   }).format(date);
 }
 
-function getStatusClass(status: DraftStatus): string {
+function statusClass(status: DraftStatus): string {
   switch (status) {
     case "submitted":
-      return "rn-badge rn-badge-warning";
+      return styles.statusSubmitted;
     case "revision_required":
-      return "rn-badge rn-badge-danger";
+      return styles.statusRevision;
     case "approved":
-      return "rn-badge rn-badge-success";
+      return styles.statusApproved;
     case "converted":
-      return "rn-badge rn-badge-success";
+      return styles.statusConverted;
     default:
-      return "rn-badge";
+      return styles.statusDefault;
   }
 }
 
 export default async function AdminAiDraftsPage() {
   const supabase = await createClient();
-
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -137,12 +132,7 @@ export default async function AdminAiDraftsPage() {
         reviewed_at
       `,
     )
-    .in("status", [
-      "submitted",
-      "revision_required",
-      "approved",
-      "converted",
-    ])
+    .in("status", ["submitted", "revision_required", "approved", "converted"])
     .order("updated_at", { ascending: false });
 
   if (draftsError) {
@@ -150,168 +140,149 @@ export default async function AdminAiDraftsPage() {
   }
 
   const reviewQueue = (drafts ?? []) as Draft[];
-
-  const submittedCount = reviewQueue.filter(
-    (draft) => draft.status === "submitted",
-  ).length;
-
-  const revisionCount = reviewQueue.filter(
-    (draft) => draft.status === "revision_required",
-  ).length;
-
-  const approvedCount = reviewQueue.filter(
-    (draft) => draft.status === "approved",
-  ).length;
+  const submittedCount = reviewQueue.filter((draft) => draft.status === "submitted").length;
+  const revisionCount = reviewQueue.filter((draft) => draft.status === "revision_required").length;
+  const approvedCount = reviewQueue.filter((draft) => draft.status === "approved").length;
+  const convertedCount = reviewQueue.filter((draft) => draft.status === "converted").length;
 
   return (
-    <main className="page">
-      <div className="container">
-        <div className="page-heading">
-          <div>
-            <p className="eyebrow">Admin LMS</p>
+    <main id="main-content" className={styles.page}>
+      <div className={styles.container}>
+        <header className={styles.pageHeader}>
+          <div className={styles.headingCopy}>
+            <p className={styles.eyebrow}>Administration / Learning content</p>
             <h1>AI Draft Review</h1>
-            <p className="muted">
-              Review AI-generated learning material submitted by students
-              before it enters the LMS conversion workflow.
+            <p className={styles.lead}>
+              Review AI-generated learning material submitted by students before it
+              enters the LMS conversion workflow.
             </p>
           </div>
-
-          <div className="rn-button-row">
-            <Link href="/admin/lms" className="rn-button rn-button-secondary">
+          <nav className={styles.actions} aria-label="AI draft administration">
+            <Link href="/admin/lms" className={`${styles.button} ${styles.buttonSecondary}`}>
               Back to Admin LMS
             </Link>
-
-            <Link
-              href="/student/ai-drafts"
-              className="rn-button rn-button-secondary"
-            >
+            <Link href="/student/ai-drafts" className={`${styles.button} ${styles.buttonPrimary}`}>
               Student Drafts
             </Link>
-          </div>
-        </div>
+          </nav>
+        </header>
 
-        <section className="rn-grid rn-grid-3">
-          <div className="rn-card">
-            <p className="eyebrow">Awaiting review</p>
-            <strong>{submittedCount}</strong>
-            <p className="muted">Submitted drafts</p>
-          </div>
-
-          <div className="rn-card">
-            <p className="eyebrow">Revision</p>
-            <strong>{revisionCount}</strong>
-            <p className="muted">Returned for revision</p>
-          </div>
-
-          <div className="rn-card">
-            <p className="eyebrow">Approved</p>
-            <strong>{approvedCount}</strong>
-            <p className="muted">Ready for conversion</p>
-          </div>
+        <section className={styles.statsGrid} aria-label="Draft status summary">
+          <article className={styles.statCard}>
+            <span className={`${styles.statIcon} ${styles.iconCyan}`} aria-hidden="true">01</span>
+            <p className={styles.statLabel}>Awaiting review</p>
+            <strong className={styles.statValue}>{submittedCount}</strong>
+            <p className={styles.statHint}>Submitted drafts</p>
+          </article>
+          <article className={styles.statCard}>
+            <span className={`${styles.statIcon} ${styles.iconGold}`} aria-hidden="true">02</span>
+            <p className={styles.statLabel}>Revision required</p>
+            <strong className={styles.statValue}>{revisionCount}</strong>
+            <p className={styles.statHint}>Returned to students</p>
+          </article>
+          <article className={styles.statCard}>
+            <span className={`${styles.statIcon} ${styles.iconGreen}`} aria-hidden="true">03</span>
+            <p className={styles.statLabel}>Approved</p>
+            <strong className={styles.statValue}>{approvedCount}</strong>
+            <p className={styles.statHint}>Ready for conversion</p>
+          </article>
+          <article className={styles.statCard}>
+            <span className={`${styles.statIcon} ${styles.iconNavy}`} aria-hidden="true">04</span>
+            <p className={styles.statLabel}>Converted</p>
+            <strong className={styles.statValue}>{convertedCount}</strong>
+            <p className={styles.statHint}>Added to the LMS workflow</p>
+          </article>
         </section>
 
-        <section className="rn-card">
-          <div className="section-heading">
+        <section className={styles.queuePanel} aria-labelledby="draft-queue-heading">
+          <div className={styles.panelHeader}>
             <div>
-              <p className="eyebrow">Review queue</p>
-              <h2>AI-generated learning drafts</h2>
+              <p className={styles.eyebrow}>Review queue</p>
+              <h2 id="draft-queue-heading">AI-generated learning drafts</h2>
+              <p className={styles.panelDescription}>
+                Review submissions, request revisions, and approve material for conversion.
+              </p>
             </div>
+            <span className={styles.queueCount}>
+              {reviewQueue.length} {reviewQueue.length === 1 ? "draft" : "drafts"}
+            </span>
           </div>
 
           {draftsError ? (
-            <div className="rn-alert rn-alert-error">
-              Unable to load the AI draft review queue.
+            <div className={styles.errorState} role="alert">
+              <strong>Unable to load the review queue.</strong>
+              <p>Refresh the page. If the problem continues, check the LMS database connection and access policies.</p>
             </div>
           ) : reviewQueue.length === 0 ? (
-            <div className="rn-empty-state">
-              <h3>No AI drafts in the review workflow</h3>
-              <p className="muted">
-                Submitted student learning material will appear here when it
-                is ready for review.
-              </p>
+            <div className={styles.emptyState}>
+              <span className={styles.emptyIcon} aria-hidden="true">✓</span>
+              <h3>No drafts are waiting in this workflow</h3>
+              <p>Student submissions will appear here when they are submitted for review.</p>
+              <Link href="/student/ai-drafts" className={`${styles.button} ${styles.buttonSecondary}`}>
+                View student drafts
+              </Link>
             </div>
           ) : (
-            <div className="rn-stack">
+            <div className={styles.draftList}>
               {reviewQueue.map((draft) => (
-                <article
-                  key={draft.id}
-                  className="rn-card rn-card-compact"
-                >
-                  <div className="rn-card-header">
-                    <div>
-                      <div className="rn-badge-row">
-                        <span className={getStatusClass(draft.status)}>
-                          {STATUS_LABELS[draft.status]}
+                <article key={draft.id} className={styles.draftCard}>
+                  <div className={styles.draftTop}>
+                    <div className={styles.draftTitleBlock}>
+                      <div className={styles.badges}>
+                        <span className={`${styles.statusBadge} ${statusClass(draft.status)}`}>
+                          {STATUS_LABELS[draft.status] ?? draft.status}
                         </span>
-
-                        <span className="rn-badge">
-                          {OUTPUT_LABELS[draft.output_type] ??
-                            draft.output_type}
+                        <span className={styles.typeBadge}>
+                          {OUTPUT_LABELS[draft.output_type] ?? draft.output_type}
                         </span>
-
-                        <span className="rn-badge">
-                          {LANGUAGE_LABELS[draft.language_code] ??
-                            draft.language_code}
+                        <span className={styles.typeBadge}>
+                          {LANGUAGE_LABELS[draft.language_code] ?? draft.language_code}
                         </span>
                       </div>
-
                       <h3>{draft.title}</h3>
                     </div>
-
                     <Link
                       href={`/admin/ai-drafts/${draft.id}`}
-                      className="rn-button rn-button-primary"
+                      className={`${styles.button} ${styles.buttonPrimary} ${styles.reviewButton}`}
                     >
-                      Review
+                      Review draft <span aria-hidden="true">→</span>
                     </Link>
                   </div>
 
-                  <div className="rn-meta-grid">
-                    <div>
-                      <span className="muted">Audience</span>
-                      <strong>
-                        {AUDIENCE_LABELS[draft.audience] ??
-                          draft.audience}
-                      </strong>
+                  <dl className={styles.metaGrid}>
+                    <div className={styles.metaItem}>
+                      <dt>Audience</dt>
+                      <dd>{AUDIENCE_LABELS[draft.audience] ?? draft.audience}</dd>
                     </div>
-
-                    <div>
-                      <span className="muted">Source uploaded</span>
-                      <strong>
-                        {formatDateTime(
-                          draft.source_uploaded_at ?? draft.created_at,
-                        )}
-                      </strong>
+                    <div className={styles.metaItem}>
+                      <dt>Source uploaded</dt>
+                      <dd>{formatDateTime(draft.source_uploaded_at ?? draft.created_at)}</dd>
                     </div>
-
-                    <div>
-                      <span className="muted">Draft created</span>
-                      <strong>{formatDateTime(draft.created_at)}</strong>
+                    <div className={styles.metaItem}>
+                      <dt>Draft created</dt>
+                      <dd>{formatDateTime(draft.created_at)}</dd>
                     </div>
-
-                    <div>
-                      <span className="muted">Last updated</span>
-                      <strong>{formatDateTime(draft.updated_at)}</strong>
+                    <div className={styles.metaItem}>
+                      <dt>Last updated</dt>
+                      <dd>{formatDateTime(draft.updated_at)}</dd>
                     </div>
-
                     {draft.reviewed_at ? (
-                      <div>
-                        <span className="muted">Reviewed</span>
-                        <strong>{formatDateTime(draft.reviewed_at)}</strong>
+                      <div className={styles.metaItem}>
+                        <dt>Reviewed</dt>
+                        <dd>{formatDateTime(draft.reviewed_at)}</dd>
                       </div>
                     ) : null}
-                  </div>
+                  </dl>
 
                   {draft.focus_instruction ? (
-                    <div className="rn-card-note">
-                      <span className="muted">Additional instruction</span>
+                    <div className={styles.noteBox}>
+                      <span>Additional instruction</span>
                       <p>{draft.focus_instruction}</p>
                     </div>
                   ) : null}
-
                   {draft.review_note ? (
-                    <div className="rn-card-note">
-                      <span className="muted">Review note</span>
+                    <div className={styles.noteBox}>
+                      <span>Review note</span>
                       <p>{draft.review_note}</p>
                     </div>
                   ) : null}
