@@ -1,0 +1,32 @@
+--- a/src/app/courses/[slug]/page.tsx
++++ b/src/app/courses/[slug]/page.tsx
+@@ -1,5 +1,7 @@
++import Image from "next/image";
+ import Link from "next/link";
+ import { notFound } from "next/navigation";
+ import { createClient } from "@/lib/supabase/server";
+ import EnrollButton from "@/components/EnrollButton";
++import styles from "./course-detail.module.css";
+ 
+@@ -477,3 +479,3 @@
+             <h1>{course.title}</h1>
+-            <h2>{focus.title}</h2>
++            <h2 className={styles.focusTitle}>{focus.title}</h2>
+             <p className="rn-course-lead">
+@@ -593,6 +595,11 @@
+               <div className="rn-course-preview-visual" aria-hidden="true">
+-                <span className="rn-course-preview-mark">RN</span>
+-                <span className="rn-course-preview-caption">
+-                  RUFFNECK LEARN
+-                </span>
+-              </div>
++                <Image
++                  src="/brand/ruffneck-logo.png"
++                  alt=""
++                  width={360}
++                  height={360}
++                  sizes="(max-width: 900px) 70vw, 240px"
++                  className={styles.previewLogo}
++                  priority
++                />
++              </div>
